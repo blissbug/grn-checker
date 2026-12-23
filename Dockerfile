@@ -15,4 +15,4 @@ COPY fixtures/ ./fixtures/
 COPY --from=frontend /build/dist ./frontend/dist
 ENV DATA_DIR=/app/data
 EXPOSE 8000
-CMD ["grn-checker", "serve", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec grn-checker serve --host 0.0.0.0 --port ${PORT:-8000}"]

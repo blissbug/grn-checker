@@ -138,6 +138,30 @@ Python dependencies from the version ranges in `pyproject.toml`, not `uv.lock`,
 so a future rebuild can install different compatible Python versions.
 This setup has no authentication or production hardening and must not be publicly exposed.
 
+## Deploy to Render (free)
+
+The repo includes `render.yaml`, a Render Blueprint for a Free Docker web
+service. In the [Render Dashboard](https://dashboard.render.com), choose
+**New > Blueprint**, connect this GitHub repository, and apply the Blueprint.
+No credit card is required for the Free compute plan.
+
+- The Blueprint deploys with `MODEL_PROVIDER=replay`, so the public demo serves
+  the UI, fixtures, deterministic reconciliation, review actions and exports
+  without exposing a Gemini key.
+- For live Gemini extraction, add `GEMINI_API_KEY` as an environment secret in
+  the Render service and change `MODEL_PROVIDER` to `gemini`. The service URL is
+  public and the app has no authentication, so anyone with the URL could use
+  the key; add access control first. The Gemini project must also have quota
+  (the current local key is over its monthly spending cap).
+- Render Free gives 0.1 CPU / 512 MB RAM, spins the service down after 15
+  minutes without traffic, and takes about a minute to wake on the next request.
+- The Free filesystem is ephemeral: SQLite, run history and uploaded PDFs are
+  lost on spin-down, restart or redeploy. Fixtures and the built UI are in the
+  image, so included samples and the Load sample picker still work after a
+  restart. Persistent disks require a paid instance.
+- The container listens on Render's `$PORT` and exposes `/api/health` for
+  Render's health check.
+
 ## Command line and tests
 
 ```powershell

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: grn-checker
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      # Safe public demo default: serves the built UI with deterministic fixture
+      # replay and no API key. For live extraction, set MODEL_PROVIDER=gemini in
+      # the Render Dashboard and add GEMINI_API_KEY as a secret (and add an auth
+      # gate first if the URL is public).
+      - key: MODEL_PROVIDER
+        value: replay
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_TIMEOUT_SECONDS
+        value: "120"
+      - key: CLOUD_FALLBACK_ENABLED
+        value: "false"
