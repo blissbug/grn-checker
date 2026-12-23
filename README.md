@@ -1,0 +1,218 @@
+# GRN Checker
+
+Compare one text-based invoice PDF with one text-based goods received note (GRN).
+The application extracts cited fields, checks the documents and reconciles quantities.
+Uncertain rows go to a reviewer instead of being presented as verified shortages.
+This is a local-development MVP, not a production financial control.
+
+## How it works
+
+```text
+Invoice + GRN -> PDF text -> model extraction -> evidence and pair validation
+                                                        |
+                           deterministic matching <-----+
+                                  |
+                   ambiguous? bounded model investigation
+                                  |
+              Python conversion + calculation + status
+                                  |
+             React review UI <-> FastAPI <-> SQLite / PDF files
+                      |
+                CSV with evidence
+```
+
+`src/grn_checker/pipeline/runner.py` orchestrates the pipeline. The provider boundary
+supports Ollama, Gemini and deterministic fixture replay. `reconcile.py` and
+`conversion.py` implement the checks and arithmetic; the model does not assign final
+statuses or calculate differences. Run events, source evidence and reviewer actions
+are stored locally.
+
+Only explicit document or catalogue pack facts justify conversions. When accepted
+quantity is printed it takes precedence over received quantity; both remain visible.
+An unresolved row has no numeric difference. An absent item is `Not on GRN` only
+after a successful full extraction and explicit absence check. A failed document
+pair check prevents row-level review; completed reports can still be exported.
+
+## Local setup
+
+Requirements: Python 3.11–3.14, [uv](https://docs.astral.sh/uv/), Node.js
+and npm. The default extraction provider is Gemini with
+`gemini-3.5-flash-lite`; obtain an API key and add it to `.env`. For local-only
+extraction, install and run [Ollama](https://ollama.com/) instead.
+
+```powershell
+uv sync --dev
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (never commit `.env`).
+Then start the app:
+
+```powershell
+uv run grn-checker serve
+```
+
+Open <http://127.0.0.1:8000>. Select a sample or upload one text-based invoice
+and one text-based GRN. Curated upload-ready copies are in `samples/` (see
+`samples/README.md`); all 24 fixture pairs are also available through the
+**Load sample** picker. The default is Gemini `gemini-3.5-flash-lite`; cloud use
+sends document content to Google and is visible in the run trace. To use the
+separate local Ollama provider instead:
+
+```powershell
+ollama pull qwen2.5:3b
+$env:MODEL_PROVIDER="ollama"
+uv run grn-checker serve
+```
+
+The API docs are at `/docs`.
+
+For frontend development, run `npm run dev` in `frontend/` alongside the API;
+Vite serves port 5173 and proxies `/api` to port 8000. Copy `.env.example` to
+`.env` to override settings. The server reads `.env` from its working directory.
+The default limits are 15 MB per PDF, 12 pages per document, a 120-second
+Gemini request timeout (`GEMINI_TIMEOUT_SECONDS=120`), and a 15-minute Ollama
+request timeout (`OLLAMA_TIMEOUT_SECONDS=900`) for slow local models.
+
+### Offline sample demonstration
+
+Replay uses stored fixture responses, **not** model inference. It is useful for
+reviewing the UI and testing the deterministic pipeline, but it does not extract
+arbitrary uploaded documents.
+
+```powershell
+$env:MODEL_PROVIDER="replay"
+uv run grn-checker serve
+```
+
+Load a sample from the UI; `pair_04_pack_conversion` demonstrates a proposed
+conversion, confirmation, an unknown pack size, and an over-receipt. Remove the
+environment variable or set it to `gemini` to use the default cloud model
+again, or set it to `ollama` to use the local model.
+
+### Gemini and local Ollama providers
+
+Gemini `gemini-3.5-flash-lite` is the default provider when `GEMINI_API_KEY` is
+configured. Cloud use sends document content to Google and is visible in the
+run trace. For a local-only setup, set `MODEL_PROVIDER=ollama` and pull a model;
+the local provider remains available for separate trials and benchmarks
+(`OLLAMA_TIMEOUT_SECONDS` defaults to 900 seconds). To use Ollama first with
+optional Gemini escalation, set `MODEL_PROVIDER=ollama` and
+`CLOUD_FALLBACK_ENABLED=true`; fallback is off by default. Never commit `.env`
+or API keys. See `.env.example` for model names and limits.
+
+## Docker: local development
+
+With Docker and Compose running:
+
+```powershell
+docker compose up --build
+```
+
+Open <http://127.0.0.1:8000>. The port is bound to the host's loopback interface,
+and the `grn-data` volume persists runs and uploaded PDFs. The image includes the
+built UI and fixture files; it does not include an Ollama server. Compose
+defaults to Gemini `gemini-3.5-flash-lite`, so provide `GEMINI_API_KEY` from the
+shell or a root `.env`. To use host Ollama instead, set
+`MODEL_PROVIDER=ollama`; Compose defaults to
+`http://host.docker.internal:11434` for host Ollama. The host service must
+listen on an interface reachable from the container; exposing it beyond loopback
+has security implications. Configure host firewall rules and avoid exposing
+Ollama to untrusted networks. Override `OLLAMA_BASE_URL` as appropriate.
+
+To try only the included samples without a model provider:
+
+```powershell
+$env:MODEL_PROVIDER="replay"
+docker compose up --build
+```
+
+Compose reads interpolation values from the shell or a root `.env`; see
+`compose.yaml` for the settings forwarded into the container. Stop it with
+`docker compose down`; this does **not** remove the data volume.
+The frontend build uses `package-lock.json`; the container currently resolves
+Python dependencies from the version ranges in `pyproject.toml`, not `uv.lock`,
+so a future rebuild can install different compatible Python versions.
+This setup has no authentication or production hardening and must not be publicly exposed.
+
+## Command line and tests
+
+```powershell
+# Run one pair with the configured provider.
+uv run grn-checker run --invoice path/to/invoice.pdf --grn path/to/grn.pdf --out data/report.json --csv data/report.csv
+
+# Deterministic checks and replay evaluation; no live model calls.
+uv run pytest
+uv run ruff check src scripts tests
+uv run grn-checker evaluate --provider replay --suite fixtures --out data/evaluation-results.json --report docs/EVALUATION.md
+
+# Benchmark a live model separately; use distinct paths so replay results remain intact.
+uv run grn-checker evaluate --provider gemini --suite fixtures --pairs pair_01_exact pair_02_shortage pair_03_name_variation pair_04_pack_conversion pair_05_exceptions --out data/gemini-benchmark.json --report docs/GEMINI_EVALUATION.md
+uv run grn-checker evaluate --provider ollama --suite fixtures --pairs pair_01_exact pair_02_shortage pair_03_name_variation pair_04_pack_conversion pair_05_exceptions --out data/ollama-benchmark.json --report docs/OLLAMA_EVALUATION.md
+```
+
+For frontend validation, run `npm run build` in `frontend/`. Live evaluation may
+be slow and can fail due to extraction errors or timeouts. Gemini benchmarks make
+billable network calls and send fixture contents to Google.
+
+## Fixtures and evaluation
+
+The fixture suite contains 24 labelled pairs, including zero receipts, conflicting
+documents, duplicate/split rows, ambiguous units, explicit pack facts and adversarial
+document text. `fixtures/manifest.json` records the dataset version, source filenames,
+hashes and licence. The invoices come from the synthetic
+[devp1866 invoice dataset](https://www.kaggle.com/datasets/devp1866/high-quality-ocr-ready-invoice-pdfs)
+(recorded as Apache-2.0); GRNs and the catalogue are synthetic.
+Review the source licence and provenance again before publication or redistribution.
+
+The recorded replay result in `docs/EVALUATION.md` is **24/24 pairs**, with 127/127
+final rows exact. Replay feeds known responses to the pipeline: it tests the harness,
+validation, deterministic logic and review flow, not live-model extraction quality.
+See `docs/EVALUATION.md` for details. Live model benchmarks are recorded separately.
+
+Gemini `gemini-3.5-flash-lite` is the current default extraction provider. A
+single-pair live smoke test passed (4/4 matched, 4/4 invoice and GRN lines
+valid, prompt versions `extract-v3` / `investigate-v1`). A full 24-pair Gemini
+benchmark was attempted on 2026-12-23 but every pair failed before extraction
+with HTTP 429 ("Your project has exceeded its monthly spending cap"); no
+full-suite live accuracy is available. Raise the Gemini API project spend cap
+or use a key from another project, then rerun the benchmark command above. See
+`docs/GEMINI_EVALUATION.md`. The separate Ollama provider remains available for
+local trials. See `docs/OLLAMA_EVALUATION.md` if present for the separately
+measured local model. Neither result proves correctness on real warehouse
+documents.
+An initial five-pair Ollama attempt on `qwen2.5:3b` was stopped after the
+10-minute execution limit before producing a report; no live accuracy can be
+inferred from that attempt. A subsequent single-pair run failed during GRN
+extraction after 239.6 seconds: Ollama returned HTTP 500, reporting that the
+prediction was aborted because its token repeat limit was reached. No row-level
+accuracy was measurable. See `docs/OLLAMA_EVALUATION.md`; this small failed
+sample is not a representative benchmark. The local model has not earned the
+default role on measured quality.
+
+Existing fixtures are ready to use; no seed command is required. To regenerate them,
+download the dataset, then run
+`uv run python scripts/generate_fixtures.py <path-to-invoice-directory>`. This
+rewrites generated fixture files; use it only when intentionally updating the suite.
+
+## Design trade-offs and limitations
+
+- An agent investigates only ambiguous rows: this bounds cost and makes decisions
+  inspectable. Model confidence alone never auto-accepts a pairing.
+- Python owns matching checks, conversion and arithmetic so outcomes are repeatable.
+  Missing evidence or conflicting candidates go to `Needs review`.
+- PDF text is untrusted. Prompts and tool boundaries constrain model behavior, but
+  a passing adversarial fixture is not proof against prompt injection.
+- PDFs, extracted text and full model prompts may be stored in local run data.
+  Protect that directory and remove sensitive data according to your own policy.
+- There is no OCR, multi-GRN reconciliation, tax/value checking, authentication,
+  tenant isolation, retention policy or production deployment.
+- Processing uses in-process background threads, not a durable job queue; a process
+  restart can interrupt runs. Review locks are process-local.
+
+Future work requires explicit scope decisions: real-document benchmarks and error
+analysis first, then potentially OCR, multi-delivery matching, durable jobs,
+access controls, retention, monitoring, and calibrated model routing.

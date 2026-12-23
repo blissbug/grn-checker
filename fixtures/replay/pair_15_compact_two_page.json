@@ -1,0 +1,170 @@
+{
+  "pair_id": "pair_15_compact_two_page",
+  "provider": "replay",
+  "note": "Deterministic fixture replay data for tests and golden evaluation. It is not a live model output.",
+  "invoice": {
+    "document_role": "invoice",
+    "document_number": "51109304",
+    "supplier_name": "TechVision Distributors Pvt Ltd",
+    "referenced_invoice_number": null,
+    "po_reference": null,
+    "document_date": "07/10/2023",
+    "items": [
+      {
+        "product_name": "GoPro Hero 12 Black Action Camera",
+        "sku": null,
+        "quantity": 1,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "1. GoPro Hero 12 Black Action Camera 1.00 pcs 37,281.00 37,281.00 10% 41,009.10"
+      },
+      {
+        "product_name": "Boat Rockerz 550 Bluetooth Headphones",
+        "sku": null,
+        "quantity": 4,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "2. Boat Rockerz 550 Bluetooth Headphones 4.00 pcs 2,422.00 9,688.00 10% 10,656.80"
+      },
+      {
+        "product_name": "Western Digital 2TB My Passport HDD",
+        "sku": null,
+        "quantity": 10,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "3. Western Digital 2TB My Passport HDD 10.00 pcs 6,176.00 61,760.00 10% 67,936.00"
+      },
+      {
+        "product_name": "DJI Mini 3 Pro Fly More Combo Drone",
+        "sku": null,
+        "quantity": 6,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "4. DJI Mini 3 Pro Fly More Combo Drone 6.00 pcs 106,805.00 640,830.00 10% 704,913.00"
+      },
+      {
+        "product_name": "Samsung Galaxy Tab S9 256GB Graphite",
+        "sku": null,
+        "quantity": 7,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "5. Samsung Galaxy Tab S9 256GB 7.00 pcs 70,974.00 496,818.00 10% 546,499.80\nGraphite"
+      },
+      {
+        "product_name": "Vivo X100 Pro 256GB Asteroid Black",
+        "sku": null,
+        "quantity": 6,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "6. Vivo X100 Pro 256GB Asteroid Black 6.00 pcs 76,281.00 457,686.00 10% 503,454.60"
+      }
+    ]
+  },
+  "grn": {
+    "document_role": "grn",
+    "document_number": "GRN-2024-1015",
+    "supplier_name": "TechVision Distributors Pvt Ltd",
+    "referenced_invoice_number": "51109304",
+    "po_reference": null,
+    "document_date": "15/10/2023",
+    "items": [
+      {
+        "product_name": "GoPro Hero 12 Black Action Camera",
+        "sku": null,
+        "quantity": 1,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "1 GoPro Hero 12 Black Action Camera pcs 1 Checked"
+      },
+      {
+        "product_name": "Boat Rockerz 550 Bluetooth Headphones",
+        "sku": null,
+        "quantity": 5,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "2 Boat Rockerz 550 Bluetooth Headphones pcs 5 Extra unit accepted"
+      },
+      {
+        "product_name": "Western Digital 2TB My Passport HDD",
+        "sku": null,
+        "quantity": 10,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "3 Western Digital 2TB My Passport HDD pcs 10 Checked"
+      },
+      {
+        "product_name": "DJI Mini 3 Pro Fly More Combo Drone",
+        "sku": null,
+        "quantity": 4,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 2,
+        "source_quote": "4 DJI Mini 3 Pro Fly More Combo Drone pcs 4 Two units missing"
+      },
+      {
+        "product_name": "Samsung Galaxy Tab S9 256GB Graphite",
+        "sku": null,
+        "quantity": 7,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 2,
+        "source_quote": "5 Samsung Galaxy Tab S9 256GB Graphite pcs 7 Checked"
+      },
+      {
+        "product_name": "Vivo X100 Pro 256GB Asteroid Black",
+        "sku": null,
+        "quantity": 6,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 2,
+        "source_quote": "6 Vivo X100 Pro 256GB Asteroid Black pcs 6 Checked"
+      }
+    ]
+  },
+  "agent": {}
+}

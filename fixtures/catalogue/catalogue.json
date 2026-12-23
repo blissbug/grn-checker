@@ -1,0 +1,147 @@
+{
+  "version": "fixture-catalogue-v1",
+  "synthetic": true,
+  "disclaimer": "Synthetic fixture catalogue for local development. It contains only the pack fact deliberately declared for the Sony Alpha ZV-E10 kit; no pack sizes are inferred from general knowledge.",
+  "products": [
+    {
+      "id": "prod-001",
+      "sku": "CAT-001",
+      "name": "Samsung Galaxy S24 256GB Phantom Black",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-002",
+      "sku": "CAT-002",
+      "name": "Lenovo Tab P12 Pro 256GB Storm Grey",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-003",
+      "sku": "CAT-003",
+      "name": "TP-Link Archer AX73 WiFi 6 Router",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-004",
+      "sku": "CAT-004",
+      "name": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-005",
+      "sku": "CAT-005",
+      "name": "GoPro Hero 12 Black Action Camera",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-006",
+      "sku": "CAT-006",
+      "name": "Boat Rockerz 550 Bluetooth Headphones",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-007",
+      "sku": "CAT-007",
+      "name": "Western Digital 2TB My Passport HDD",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-008",
+      "sku": "CAT-008",
+      "name": "DJI Mini 3 Pro Fly More Combo Drone",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-009",
+      "sku": "CAT-009",
+      "name": "Samsung Galaxy Tab S9 256GB Graphite",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-010",
+      "sku": "CAT-010",
+      "name": "Vivo X100 Pro 256GB Asteroid Black",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-011",
+      "sku": "CAT-011",
+      "name": "Dell 27 inch 4K USB-C IPS Monitor",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-012",
+      "sku": "CAT-012",
+      "name": "Samsung Galaxy Buds2 Pro Graphite",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-013",
+      "sku": "CAT-013",
+      "name": "Samsung T7 Shield 1TB Portable SSD",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-014",
+      "sku": "CAT-014",
+      "name": "Belkin MagSafe 3-in-1 Wireless Charger",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-015",
+      "sku": "CAT-015",
+      "name": "Sony Alpha ZV-E10 Mirrorless Kit 16-50",
+      "base_unit": "pcs",
+      "pack_facts": [
+        {
+          "id": "pack-sony-zve10-carton",
+          "product_id": "prod-015",
+          "sku": "CAT-015",
+          "product_name": "Sony Alpha ZV-E10 Mirrorless Kit 16-50",
+          "normalized_name": "sony alpha zv e 10 mirrorless kit 16 50",
+          "pack_unit": "carton",
+          "base_unit": "pcs",
+          "pack_size": 5,
+          "note": "Synthetic fixture pack fact: 1 carton = 5 pcs for the Sony Alpha ZV-E10 kit. Not real supplier master data.",
+          "synthetic": true,
+          "catalogue_version": "fixture-catalogue-v1"
+        }
+      ]
+    },
+    {
+      "id": "prod-016",
+      "sku": "CAT-016",
+      "name": "Dell XPS 13 Intel i7 16GB 512GB",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-017",
+      "sku": "CAT-017",
+      "name": "Apple MacBook Air M2 8GB 256GB Silver",
+      "base_unit": "pcs",
+      "pack_facts": []
+    },
+    {
+      "id": "prod-018",
+      "sku": "CAT-018",
+      "name": "JBL Flip 6 Portable Bluetooth Speaker",
+      "base_unit": "pcs",
+      "pack_facts": []
+    }
+  ]
+}

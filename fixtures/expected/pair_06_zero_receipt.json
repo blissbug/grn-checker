@@ -1,0 +1,112 @@
+{
+  "pair_id": "pair_06_zero_receipt",
+  "description": "Every GRN row records received/accepted/rejected 0; zero is a valid GRN quantity, so every line is Short by its full invoiced quantity.",
+  "cases": [
+    "zero receipt",
+    "GRN quantity 0 allowed",
+    "accepted 0 governs"
+  ],
+  "expected_pair_check": {
+    "valid": true,
+    "supplier_match": true,
+    "invoice_reference_match": true,
+    "po_reference_match": null
+  },
+  "review_plan": [],
+  "rows": [
+    {
+      "invoice_index": 1,
+      "invoice_product": "Samsung Galaxy S24 256GB Phantom Black",
+      "invoice_quantity": 6,
+      "invoice_unit": "pcs",
+      "grn_line_index": 1,
+      "grn_product": "Samsung Galaxy S24 256GB Phantom Black",
+      "received_quantity": 0,
+      "accepted_quantity": 0,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Short",
+      "initial_difference": -6.0,
+      "final_status": "Short",
+      "final_difference": -6.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Received and accepted 0; short by full invoiced quantity."
+    },
+    {
+      "invoice_index": 2,
+      "invoice_product": "Lenovo Tab P12 Pro 256GB Storm Grey",
+      "invoice_quantity": 5,
+      "invoice_unit": "pcs",
+      "grn_line_index": 2,
+      "grn_product": "Lenovo Tab P12 Pro 256GB Storm Grey",
+      "received_quantity": 0,
+      "accepted_quantity": 0,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Short",
+      "initial_difference": -5.0,
+      "final_status": "Short",
+      "final_difference": -5.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Received and accepted 0; short by full invoiced quantity."
+    },
+    {
+      "invoice_index": 3,
+      "invoice_product": "TP-Link Archer AX73 WiFi 6 Router",
+      "invoice_quantity": 8,
+      "invoice_unit": "pcs",
+      "grn_line_index": 3,
+      "grn_product": "TP-Link Archer AX73 WiFi 6 Router",
+      "received_quantity": 0,
+      "accepted_quantity": 0,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Short",
+      "initial_difference": -8.0,
+      "final_status": "Short",
+      "final_difference": -8.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Received and accepted 0; short by full invoiced quantity."
+    },
+    {
+      "invoice_index": 4,
+      "invoice_product": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+      "invoice_quantity": 7,
+      "invoice_unit": "pcs",
+      "grn_line_index": 4,
+      "grn_product": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+      "received_quantity": 0,
+      "accepted_quantity": 0,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Short",
+      "initial_difference": -7.0,
+      "final_status": "Short",
+      "final_difference": -7.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Received and accepted 0; short by full invoiced quantity."
+    }
+  ],
+  "expected_unmatched_grn_indices": [],
+  "expected_summary": {
+    "total": 4,
+    "matched": 0,
+    "short": 4,
+    "over_received": 0,
+    "needs_review": 0,
+    "not_on_grn": 0
+  },
+  "expected_summary_after_review": {
+    "total": 4,
+    "matched": 0,
+    "short": 4,
+    "over_received": 0,
+    "needs_review": 0,
+    "not_on_grn": 0
+  },
+  "notes": "Expected values are declared from fixture data; code (not a model) computes differences and statuses."
+}

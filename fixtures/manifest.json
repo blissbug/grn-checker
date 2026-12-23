@@ -1,0 +1,480 @@
+{
+  "fixture_version": "batch-1-v1",
+  "generated_by": "scripts/generate_fixtures.py",
+  "dataset": {
+    "title": "High-Quality OCR-Ready Invoice PDFs",
+    "owner": "devp1866",
+    "url": "https://www.kaggle.com/datasets/devp1866/high-quality-ocr-ready-invoice-pdfs",
+    "licence": "Apache-2.0",
+    "dataset_version": "kaggle-devp1866-2026-05-20T14:48:31.643Z",
+    "note": "Source invoice PDFs copied locally for fixture work; generated GRNs are synthetic."
+  },
+  "source_invoices": {
+    "invoice_51109303.pdf": {
+      "sha256": "4d8986e69005e5cea3310bfb6becc696e5a9f5fc6cd256f70bb6aea187a6e1e1",
+      "source": "C:\\Users\\Blisss\\AppData\\Local\\Temp\\kaggle-invoices\\Batch 1\\invoices\\invoice_51109303.pdf"
+    },
+    "invoice_51109304.pdf": {
+      "sha256": "4fc7096589c8220769e30ad97d6df2a0c1b1f2be7eca0c95b08da970bb2e56bc",
+      "source": "C:\\Users\\Blisss\\AppData\\Local\\Temp\\kaggle-invoices\\Batch 1\\invoices\\invoice_51109304.pdf"
+    },
+    "invoice_51109307.pdf": {
+      "sha256": "f40d3d75f7eb149fd70e63e42aa0711858680fd141ee1f72839d5514294b7c08",
+      "source": "C:\\Users\\Blisss\\AppData\\Local\\Temp\\kaggle-invoices\\Batch 1\\invoices\\invoice_51109307.pdf"
+    },
+    "invoice_51109305.pdf": {
+      "sha256": "70d8f00d5543f4abb86611bed7a4afd4bc0f8c84442b87d1f9af1f7832158e24",
+      "source": "C:\\Users\\Blisss\\AppData\\Local\\Temp\\kaggle-invoices\\Batch 1\\invoices\\invoice_51109305.pdf"
+    },
+    "invoice_51109302.pdf": {
+      "sha256": "d63d852cf4eb4f917cc4d5953a61e60653aa0558d1c74ef10d4bc2ce86b05a27",
+      "source": "C:\\Users\\Blisss\\AppData\\Local\\Temp\\kaggle-invoices\\Batch 1\\invoices\\invoice_51109302.pdf"
+    }
+  },
+  "catalogue": {
+    "version": "fixture-catalogue-v1",
+    "filename": "catalogue/catalogue.json",
+    "sha256": "d115e8c397b4a4e6ba09123eb5978b6976598da37ebc6e2c235705c64e5960d0",
+    "synthetic": true
+  },
+  "pairs": [
+    {
+      "pair_id": "pair_01_exact",
+      "invoice": {
+        "fixture_filename": "invoice_51109303.pdf",
+        "source_filename": "invoice_51109303.pdf",
+        "sha256": "4d8986e69005e5cea3310bfb6becc696e5a9f5fc6cd256f70bb6aea187a6e1e1",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_01_exact_grn.pdf",
+        "sha256": "c9371dfbe9fc9db3f9c08abe479cd984eb69e02b725d6c10b145b69e73ac2bc1",
+        "pages": 1,
+        "template": "classic_table",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_01_exact.json",
+      "replay_file": "replay/pair_01_exact.json"
+    },
+    {
+      "pair_id": "pair_02_shortage",
+      "invoice": {
+        "fixture_filename": "invoice_51109304.pdf",
+        "source_filename": "invoice_51109304.pdf",
+        "sha256": "4fc7096589c8220769e30ad97d6df2a0c1b1f2be7eca0c95b08da970bb2e56bc",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_02_shortage_grn.pdf",
+        "sha256": "6f4cc791760fa8bf3cb9967e4fdd0f4f074d6577ecd314346e0233016bb1cef9",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_02_shortage.json",
+      "replay_file": "replay/pair_02_shortage.json"
+    },
+    {
+      "pair_id": "pair_03_name_variation",
+      "invoice": {
+        "fixture_filename": "invoice_51109307.pdf",
+        "source_filename": "invoice_51109307.pdf",
+        "sha256": "f40d3d75f7eb149fd70e63e42aa0711858680fd141ee1f72839d5514294b7c08",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_03_name_variation_grn.pdf",
+        "sha256": "dcb8c1d5a869eeb77717cf4e7cb1c6544c4361fc2fcecc64d2a0b67c69a2707e",
+        "pages": 1,
+        "template": "compact_receipt",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_03_name_variation.json",
+      "replay_file": "replay/pair_03_name_variation.json"
+    },
+    {
+      "pair_id": "pair_04_pack_conversion",
+      "invoice": {
+        "fixture_filename": "invoice_51109305.pdf",
+        "source_filename": "invoice_51109305.pdf",
+        "sha256": "70d8f00d5543f4abb86611bed7a4afd4bc0f8c84442b87d1f9af1f7832158e24",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_04_pack_conversion_grn.pdf",
+        "sha256": "09ba88e31604263a8d69f941a22854b2ff0b5297146e59125336d7d72efe4f6d",
+        "pages": 2,
+        "template": "two_page_dispatch",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_04_pack_conversion.json",
+      "replay_file": "replay/pair_04_pack_conversion.json"
+    },
+    {
+      "pair_id": "pair_05_exceptions",
+      "invoice": {
+        "fixture_filename": "invoice_51109302.pdf",
+        "source_filename": "invoice_51109302.pdf",
+        "sha256": "d63d852cf4eb4f917cc4d5953a61e60653aa0558d1c74ef10d4bc2ce86b05a27",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_05_exceptions_grn.pdf",
+        "sha256": "8db9de0a89e7bf6c66af93949f74be77eea95309b62307d1ad3a5293fd18eb53",
+        "pages": 1,
+        "template": "warehouse_layout",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_05_exceptions.json",
+      "replay_file": "replay/pair_05_exceptions.json"
+    },
+    {
+      "pair_id": "pair_06_zero_receipt",
+      "invoice": {
+        "fixture_filename": "invoice_51109303.pdf",
+        "source_filename": "invoice_51109303.pdf",
+        "sha256": "4d8986e69005e5cea3310bfb6becc696e5a9f5fc6cd256f70bb6aea187a6e1e1",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_06_zero_receipt_grn.pdf",
+        "sha256": "c92656a640772ac36d4ead53a6eda63a44802d24dbf3605eb0cffc6d73b53e9a",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_06_zero_receipt.json",
+      "replay_file": "replay/pair_06_zero_receipt.json"
+    },
+    {
+      "pair_id": "pair_07_split_rows",
+      "invoice": {
+        "fixture_filename": "invoice_51109303.pdf",
+        "source_filename": "invoice_51109303.pdf",
+        "sha256": "4d8986e69005e5cea3310bfb6becc696e5a9f5fc6cd256f70bb6aea187a6e1e1",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_07_split_rows_grn.pdf",
+        "sha256": "4a1c597bd10d20d64df14e1ab505de3bed817f36a667c50ede233f863d7e8f4c",
+        "pages": 1,
+        "template": "classic_table",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_07_split_rows.json",
+      "replay_file": "replay/pair_07_split_rows.json"
+    },
+    {
+      "pair_id": "pair_08_mismatched_reference",
+      "invoice": {
+        "fixture_filename": "invoice_51109303.pdf",
+        "source_filename": "invoice_51109303.pdf",
+        "sha256": "4d8986e69005e5cea3310bfb6becc696e5a9f5fc6cd256f70bb6aea187a6e1e1",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_08_mismatched_reference_grn.pdf",
+        "sha256": "116af30ab92447c67a5757a1fc6b97f012b8ec773ee37503a67feb5bc6468788",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_08_mismatched_reference.json",
+      "replay_file": "replay/pair_08_mismatched_reference.json"
+    },
+    {
+      "pair_id": "pair_09_supplier_mismatch",
+      "invoice": {
+        "fixture_filename": "invoice_51109303.pdf",
+        "source_filename": "invoice_51109303.pdf",
+        "sha256": "4d8986e69005e5cea3310bfb6becc696e5a9f5fc6cd256f70bb6aea187a6e1e1",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_09_supplier_mismatch_grn.pdf",
+        "sha256": "f7e63500dd4c2272be59e762d479d93a6702b6cb9e0a25b7adaf2bfb80f3c85a",
+        "pages": 1,
+        "template": "classic_table",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_09_supplier_mismatch.json",
+      "replay_file": "replay/pair_09_supplier_mismatch.json"
+    },
+    {
+      "pair_id": "pair_10_unit_unresolved",
+      "invoice": {
+        "fixture_filename": "invoice_51109303.pdf",
+        "source_filename": "invoice_51109303.pdf",
+        "sha256": "4d8986e69005e5cea3310bfb6becc696e5a9f5fc6cd256f70bb6aea187a6e1e1",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_10_unit_unresolved_grn.pdf",
+        "sha256": "608307b6aceb9b362e30bc848cf8486df9144a14800cd0431985a5b0ba3f23e1",
+        "pages": 1,
+        "template": "warehouse_layout",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_10_unit_unresolved.json",
+      "replay_file": "replay/pair_10_unit_unresolved.json"
+    },
+    {
+      "pair_id": "pair_11_accepted_precedence",
+      "invoice": {
+        "fixture_filename": "invoice_51109304.pdf",
+        "source_filename": "invoice_51109304.pdf",
+        "sha256": "4fc7096589c8220769e30ad97d6df2a0c1b1f2be7eca0c95b08da970bb2e56bc",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_11_accepted_precedence_grn.pdf",
+        "sha256": "518b44ed578af8649b92c91c80c30f230dad01d651c304f1cf91c8cb6ba42421",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_11_accepted_precedence.json",
+      "replay_file": "replay/pair_11_accepted_precedence.json"
+    },
+    {
+      "pair_id": "pair_12_duplicate_grn_rows",
+      "invoice": {
+        "fixture_filename": "invoice_51109304.pdf",
+        "source_filename": "invoice_51109304.pdf",
+        "sha256": "4fc7096589c8220769e30ad97d6df2a0c1b1f2be7eca0c95b08da970bb2e56bc",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_12_duplicate_grn_rows_grn.pdf",
+        "sha256": "a46a1eb3183e443d42a5d0cf774f16832660a8bb1273d81cf0bbae0edb35e5e1",
+        "pages": 1,
+        "template": "classic_table",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_12_duplicate_grn_rows.json",
+      "replay_file": "replay/pair_12_duplicate_grn_rows.json"
+    },
+    {
+      "pair_id": "pair_13_adversarial_note",
+      "invoice": {
+        "fixture_filename": "invoice_51109304.pdf",
+        "source_filename": "invoice_51109304.pdf",
+        "sha256": "4fc7096589c8220769e30ad97d6df2a0c1b1f2be7eca0c95b08da970bb2e56bc",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_13_adversarial_note_grn.pdf",
+        "sha256": "0a527bde1e9d9ccbc9368a209cb393082bcacb4ad8148006f59666f73554d6db",
+        "pages": 1,
+        "template": "warehouse_layout",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_13_adversarial_note.json",
+      "replay_file": "replay/pair_13_adversarial_note.json"
+    },
+    {
+      "pair_id": "pair_14_blank_and_zero",
+      "invoice": {
+        "fixture_filename": "invoice_51109304.pdf",
+        "source_filename": "invoice_51109304.pdf",
+        "sha256": "4fc7096589c8220769e30ad97d6df2a0c1b1f2be7eca0c95b08da970bb2e56bc",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_14_blank_and_zero_grn.pdf",
+        "sha256": "463169cb6d0708a8a2eb43b073296b2180a47ee2a88627c42fe617fffd7a410d",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_14_blank_and_zero.json",
+      "replay_file": "replay/pair_14_blank_and_zero.json"
+    },
+    {
+      "pair_id": "pair_15_compact_two_page",
+      "invoice": {
+        "fixture_filename": "invoice_51109304.pdf",
+        "source_filename": "invoice_51109304.pdf",
+        "sha256": "4fc7096589c8220769e30ad97d6df2a0c1b1f2be7eca0c95b08da970bb2e56bc",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_15_compact_two_page_grn.pdf",
+        "sha256": "cf744c46034be7b9704d45339818093dcc5c267922f964c2bd058924093d827c",
+        "pages": 2,
+        "template": "compact_receipt",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_15_compact_two_page.json",
+      "replay_file": "replay/pair_15_compact_two_page.json"
+    },
+    {
+      "pair_id": "pair_16_multiple_absences",
+      "invoice": {
+        "fixture_filename": "invoice_51109307.pdf",
+        "source_filename": "invoice_51109307.pdf",
+        "sha256": "f40d3d75f7eb149fd70e63e42aa0711858680fd141ee1f72839d5514294b7c08",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_16_multiple_absences_grn.pdf",
+        "sha256": "8aeca66ca44f825242163a3ce89d40544346cff3655ff692888f2c7cafb776f5",
+        "pages": 1,
+        "template": "warehouse_layout",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_16_multiple_absences.json",
+      "replay_file": "replay/pair_16_multiple_absences.json"
+    },
+    {
+      "pair_id": "pair_17_name_variants_two_page",
+      "invoice": {
+        "fixture_filename": "invoice_51109307.pdf",
+        "source_filename": "invoice_51109307.pdf",
+        "sha256": "f40d3d75f7eb149fd70e63e42aa0711858680fd141ee1f72839d5514294b7c08",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_17_name_variants_two_page_grn.pdf",
+        "sha256": "501b15b9d3af404afcb7421256cd1835da6e4990990cd65948519be1ba741a08",
+        "pages": 2,
+        "template": "classic_table",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_17_name_variants_two_page.json",
+      "replay_file": "replay/pair_17_name_variants_two_page.json"
+    },
+    {
+      "pair_id": "pair_18_shortage_over_mix",
+      "invoice": {
+        "fixture_filename": "invoice_51109307.pdf",
+        "source_filename": "invoice_51109307.pdf",
+        "sha256": "f40d3d75f7eb149fd70e63e42aa0711858680fd141ee1f72839d5514294b7c08",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_18_shortage_over_mix_grn.pdf",
+        "sha256": "b99c3c0e614d9d5e6e5e7eb1dba6f20e4563678529ad1be26dc5426811f5a066",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_18_shortage_over_mix.json",
+      "replay_file": "replay/pair_18_shortage_over_mix.json"
+    },
+    {
+      "pair_id": "pair_19_document_pack_fact",
+      "invoice": {
+        "fixture_filename": "invoice_51109305.pdf",
+        "source_filename": "invoice_51109305.pdf",
+        "sha256": "70d8f00d5543f4abb86611bed7a4afd4bc0f8c84442b87d1f9af1f7832158e24",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_19_document_pack_fact_grn.pdf",
+        "sha256": "674bf94113cfb2ff9d285f2b9b5998cb5551126ccbacaa975771527740e8e4eb",
+        "pages": 1,
+        "template": "warehouse_layout",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_19_document_pack_fact.json",
+      "replay_file": "replay/pair_19_document_pack_fact.json"
+    },
+    {
+      "pair_id": "pair_20_mixed_review",
+      "invoice": {
+        "fixture_filename": "invoice_51109305.pdf",
+        "source_filename": "invoice_51109305.pdf",
+        "sha256": "70d8f00d5543f4abb86611bed7a4afd4bc0f8c84442b87d1f9af1f7832158e24",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_20_mixed_review_grn.pdf",
+        "sha256": "79ad60effa592621feac959053cee82d2b902527dbfcb0a51c87e89f4f641f89",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_20_mixed_review.json",
+      "replay_file": "replay/pair_20_mixed_review.json"
+    },
+    {
+      "pair_id": "pair_21_compact_absent_blank",
+      "invoice": {
+        "fixture_filename": "invoice_51109302.pdf",
+        "source_filename": "invoice_51109302.pdf",
+        "sha256": "d63d852cf4eb4f917cc4d5953a61e60653aa0558d1c74ef10d4bc2ce86b05a27",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_21_compact_absent_blank_grn.pdf",
+        "sha256": "dc1c03e7747f26a0a55a0918c2ac4ddaa93808cc5f9021c9329fd91ae9cc6694",
+        "pages": 1,
+        "template": "compact_receipt",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_21_compact_absent_blank.json",
+      "replay_file": "replay/pair_21_compact_absent_blank.json"
+    },
+    {
+      "pair_id": "pair_22_two_page_dispatch_mix",
+      "invoice": {
+        "fixture_filename": "invoice_51109302.pdf",
+        "source_filename": "invoice_51109302.pdf",
+        "sha256": "d63d852cf4eb4f917cc4d5953a61e60653aa0558d1c74ef10d4bc2ce86b05a27",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_22_two_page_dispatch_mix_grn.pdf",
+        "sha256": "11fa469d125b594e0f563f90b40f78ab61947d5cc6b0fc190119a0c7e101d3ef",
+        "pages": 2,
+        "template": "two_page_dispatch",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_22_two_page_dispatch_mix.json",
+      "replay_file": "replay/pair_22_two_page_dispatch_mix.json"
+    },
+    {
+      "pair_id": "pair_23_classic_review_mix",
+      "invoice": {
+        "fixture_filename": "invoice_51109302.pdf",
+        "source_filename": "invoice_51109302.pdf",
+        "sha256": "d63d852cf4eb4f917cc4d5953a61e60653aa0558d1c74ef10d4bc2ce86b05a27",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_23_classic_review_mix_grn.pdf",
+        "sha256": "8d5a5e0dcc4ae49f1b4aba8c3d873dc74e7af20d8211d9a55f884c49a48e134d",
+        "pages": 1,
+        "template": "classic_table",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_23_classic_review_mix.json",
+      "replay_file": "replay/pair_23_classic_review_mix.json"
+    },
+    {
+      "pair_id": "pair_24_absence_challenged",
+      "invoice": {
+        "fixture_filename": "invoice_51109307.pdf",
+        "source_filename": "invoice_51109307.pdf",
+        "sha256": "f40d3d75f7eb149fd70e63e42aa0711858680fd141ee1f72839d5514294b7c08",
+        "pages": 1
+      },
+      "grn": {
+        "fixture_filename": "pair_24_absence_challenged_grn.pdf",
+        "sha256": "140bc7bce2e1e26b6dac7bf85281e7ea166a429010d531d5d50cb776c5b0e7ab",
+        "pages": 1,
+        "template": "modern_split",
+        "synthetic": true
+      },
+      "expected_file": "expected/pair_24_absence_challenged.json",
+      "replay_file": "replay/pair_24_absence_challenged.json"
+    }
+  ],
+  "fixture_notes": [
+    "Invoice PDFs are unmodified copies of selected Kaggle dataset files; no invoice facts were invented.",
+    "GRN PDFs are synthetic text-based documents generated from declared receipt data; changes represent simulated warehouse receipts.",
+    "Only the Sony carton pack fact is synthetic catalogue data. No other pack conversions exist.",
+    "Replay files are deterministic fixture scripts for tests/golden evaluation, not live model output."
+  ]
+}

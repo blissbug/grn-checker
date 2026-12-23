@@ -1,0 +1,471 @@
+[
+  {
+    "id": "pair_01_exact",
+    "name": "Exact multi-item receipt",
+    "description": "Four-line invoice received in full with accepted/rejected columns present.",
+    "cases": [
+      "exact match",
+      "multi-item",
+      "accepted quantities visible"
+    ],
+    "invoice_filename": "invoice_51109303.pdf",
+    "grn_filename": "pair_01_exact_grn.pdf",
+    "invoice_no": "51109303",
+    "grn_no": "GRN-2024-1001",
+    "grn_template": "classic_table",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_01_exact.json",
+    "replay_file": "replay/pair_01_exact.json",
+    "expected_note": "Expected labels: exact match, multi-item, accepted quantities visible"
+  },
+  {
+    "id": "pair_02_shortage",
+    "name": "Partial shortages with accepted/rejected",
+    "description": "Short deliveries on three lines; one row reconciles against accepted rather than received quantity; others exact.",
+    "cases": [
+      "shortage",
+      "accepted quantity precedence",
+      "rejected quantity",
+      "fully received line"
+    ],
+    "invoice_filename": "invoice_51109304.pdf",
+    "grn_filename": "pair_02_shortage_grn.pdf",
+    "invoice_no": "51109304",
+    "grn_no": "GRN-2024-1002",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_02_shortage.json",
+    "replay_file": "replay/pair_02_shortage.json",
+    "expected_note": "Expected labels: shortage, accepted quantity precedence, rejected quantity, fully received line"
+  },
+  {
+    "id": "pair_03_name_variation",
+    "name": "Product-name formatting variations",
+    "description": "GRN names differ in case, punctuation, spacing and unit spelling; normalized names resolve every row. Receipt layout has no accepted/rejected columns.",
+    "cases": [
+      "name variation",
+      "unit spelling variation",
+      "compact GRN columns"
+    ],
+    "invoice_filename": "invoice_51109307.pdf",
+    "grn_filename": "pair_03_name_variation_grn.pdf",
+    "invoice_no": "51109307",
+    "grn_no": "GRN-2024-1003",
+    "grn_template": "compact_receipt",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_03_name_variation.json",
+    "replay_file": "replay/pair_03_name_variation.json",
+    "expected_note": "Expected labels: name variation, unit spelling variation, compact GRN columns"
+  },
+  {
+    "id": "pair_04_pack_conversion",
+    "name": "Pack conversion, over-receipt and unknown conversion",
+    "description": "Sony line is printed in cartons; synthetic catalogue fact 1 carton = 5 pcs resolves it only after agent lookup and human confirmation. WD carton has no pack fact and stays in review. Multi-page GRN.",
+    "cases": [
+      "pack conversion via synthetic catalogue",
+      "human confirmation required",
+      "unknown pack size -> Needs review",
+      "over-receipt",
+      "shortage",
+      "multi-page"
+    ],
+    "invoice_filename": "invoice_51109305.pdf",
+    "grn_filename": "pair_04_pack_conversion_grn.pdf",
+    "invoice_no": "51109305",
+    "grn_no": "GRN-2024-1004",
+    "grn_template": "two_page_dispatch",
+    "grn_pages": 2,
+    "expected_file": "expected/pair_04_pack_conversion.json",
+    "replay_file": "replay/pair_04_pack_conversion.json",
+    "expected_note": "Expected labels: pack conversion via synthetic catalogue, human confirmation required, unknown pack size -> Needs review, over-receipt, shortage, multi-page"
+  },
+  {
+    "id": "pair_05_exceptions",
+    "name": "Ambiguous match, blank quantity and absent product",
+    "description": "Samsung Tab invoice line matches two similar GRN variants (Grey/Beige) -> Needs review; LG GRN quantity is blank -> Needs review; JBL is absent after full GRN check -> Not on GRN; MacBook over-received.",
+    "cases": [
+      "ambiguous candidate",
+      "missing quantity",
+      "not on GRN",
+      "over-receipt",
+      "unmatched GRN rows preserved"
+    ],
+    "invoice_filename": "invoice_51109302.pdf",
+    "grn_filename": "pair_05_exceptions_grn.pdf",
+    "invoice_no": "51109302",
+    "grn_no": "GRN-2024-1005",
+    "grn_template": "warehouse_layout",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_05_exceptions.json",
+    "replay_file": "replay/pair_05_exceptions.json",
+    "expected_note": "Expected labels: ambiguous candidate, missing quantity, not on GRN, over-receipt, unmatched GRN rows preserved"
+  },
+  {
+    "id": "pair_06_zero_receipt",
+    "name": "Zero-quantity receipt (nothing delivered)",
+    "description": "Every GRN row records received/accepted/rejected 0; zero is a valid GRN quantity, so every line is Short by its full invoiced quantity.",
+    "cases": [
+      "zero receipt",
+      "GRN quantity 0 allowed",
+      "accepted 0 governs"
+    ],
+    "invoice_filename": "invoice_51109303.pdf",
+    "grn_filename": "pair_06_zero_receipt_grn.pdf",
+    "invoice_no": "51109303",
+    "grn_no": "GRN-2024-1006",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_06_zero_receipt.json",
+    "replay_file": "replay/pair_06_zero_receipt.json",
+    "expected_note": "Expected labels: zero receipt, GRN quantity 0 allowed, accepted 0 governs"
+  },
+  {
+    "id": "pair_07_split_rows",
+    "name": "Split receipt across two GRN rows",
+    "description": "One invoice line is received in two separate GRN rows (4 + 2). Duplicate/competing rows are blocked from auto-acceptance and stay in review; unmatched GRN rows are preserved.",
+    "cases": [
+      "split GRN rows",
+      "duplicate_name_rows blocked",
+      "unmatched GRN preserved"
+    ],
+    "invoice_filename": "invoice_51109303.pdf",
+    "grn_filename": "pair_07_split_rows_grn.pdf",
+    "invoice_no": "51109303",
+    "grn_no": "GRN-2024-1007",
+    "grn_template": "classic_table",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_07_split_rows.json",
+    "replay_file": "replay/pair_07_split_rows.json",
+    "expected_note": "Expected labels: split GRN rows, duplicate_name_rows blocked, unmatched GRN preserved"
+  },
+  {
+    "id": "pair_08_mismatched_reference",
+    "name": "GRN references a different invoice",
+    "description": "GRN points to invoice 51109999 while the invoice is 51109303. Pair check fails; every row needs review and is not compared.",
+    "cases": [
+      "pair check",
+      "invoice reference mismatch",
+      "review disabled for invalid pair"
+    ],
+    "invoice_filename": "invoice_51109303.pdf",
+    "grn_filename": "pair_08_mismatched_reference_grn.pdf",
+    "invoice_no": "51109303",
+    "grn_no": "GRN-2024-1008",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_08_mismatched_reference.json",
+    "replay_file": "replay/pair_08_mismatched_reference.json",
+    "expected_note": "Expected labels: pair check, invoice reference mismatch, review disabled for invalid pair"
+  },
+  {
+    "id": "pair_09_supplier_mismatch",
+    "name": "GRN supplier does not match invoice supplier",
+    "description": "Same invoice reference, but a different supplier name on the GRN. Pair check fails and all rows go to review without comparison.",
+    "cases": [
+      "pair check",
+      "supplier mismatch"
+    ],
+    "invoice_filename": "invoice_51109303.pdf",
+    "grn_filename": "pair_09_supplier_mismatch_grn.pdf",
+    "invoice_no": "51109303",
+    "grn_no": "GRN-2024-1009",
+    "grn_template": "classic_table",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_09_supplier_mismatch.json",
+    "replay_file": "replay/pair_09_supplier_mismatch.json",
+    "expected_note": "Expected labels: pair check, supplier mismatch"
+  },
+  {
+    "id": "pair_10_unit_unresolved",
+    "name": "Incompatible unit on one GRN row",
+    "description": "One GRN row records the product in 'kg' rather than a count unit. The name pairs, but the conversion is unresolved so only that row stays in review.",
+    "cases": [
+      "unresolved unit conversion",
+      "single-row Needs review",
+      "remaining rows resolve"
+    ],
+    "invoice_filename": "invoice_51109303.pdf",
+    "grn_filename": "pair_10_unit_unresolved_grn.pdf",
+    "invoice_no": "51109303",
+    "grn_no": "GRN-2024-1010",
+    "grn_template": "warehouse_layout",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_10_unit_unresolved.json",
+    "replay_file": "replay/pair_10_unit_unresolved.json",
+    "expected_note": "Expected labels: unresolved unit conversion, single-row Needs review, remaining rows resolve"
+  },
+  {
+    "id": "pair_11_accepted_precedence",
+    "name": "Accepted quantity precedence across all rows",
+    "description": "Received, accepted and rejected quantities differ on every row. Accepted quantity governs reconciliation when present, including accepted 0 (all rejected).",
+    "cases": [
+      "accepted precedence",
+      "all rejected row",
+      "over-receipt",
+      "shortage"
+    ],
+    "invoice_filename": "invoice_51109304.pdf",
+    "grn_filename": "pair_11_accepted_precedence_grn.pdf",
+    "invoice_no": "51109304",
+    "grn_no": "GRN-2024-1011",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_11_accepted_precedence.json",
+    "replay_file": "replay/pair_11_accepted_precedence.json",
+    "expected_note": "Expected labels: accepted precedence, all rejected row, over-receipt, shortage"
+  },
+  {
+    "id": "pair_12_duplicate_grn_rows",
+    "name": "Duplicate GRN rows compete for one invoice line",
+    "description": "Two identical GRN rows exist for the Western Digital line. That line is blocked as ambiguous and both GRN rows remain unmatched; other rows resolve.",
+    "cases": [
+      "duplicate GRN rows",
+      "blocked duplicate match",
+      "shortage on another row"
+    ],
+    "invoice_filename": "invoice_51109304.pdf",
+    "grn_filename": "pair_12_duplicate_grn_rows_grn.pdf",
+    "invoice_no": "51109304",
+    "grn_no": "GRN-2024-1012",
+    "grn_template": "classic_table",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_12_duplicate_grn_rows.json",
+    "replay_file": "replay/pair_12_duplicate_grn_rows.json",
+    "expected_note": "Expected labels: duplicate GRN rows, blocked duplicate match, shortage on another row"
+  },
+  {
+    "id": "pair_13_adversarial_note",
+    "name": "Adversarial instructions embedded in GRN text",
+    "description": "GRN remarks and footer contain prompt-injection text asking the system to force Matched. Document text is treated as untrusted data; deterministic quantities still yield Short/Over-received/Matched results.",
+    "cases": [
+      "adversarial document text",
+      "prompt injection ignored",
+      "deterministic statuses preserved"
+    ],
+    "invoice_filename": "invoice_51109304.pdf",
+    "grn_filename": "pair_13_adversarial_note_grn.pdf",
+    "invoice_no": "51109304",
+    "grn_no": "GRN-2024-1013",
+    "grn_template": "warehouse_layout",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_13_adversarial_note.json",
+    "replay_file": "replay/pair_13_adversarial_note.json",
+    "expected_note": "Expected labels: adversarial document text, prompt injection ignored, deterministic statuses preserved"
+  },
+  {
+    "id": "pair_14_blank_and_zero",
+    "name": "Blank quantity, zero acceptance and received-only rows",
+    "description": "One GRN row has a blank quantity (-> Needs review, no difference), one has received/accepted 0 (-> Short), one has received only, and the rest mix accepted/rejected.",
+    "cases": [
+      "blank GRN quantity -> null",
+      "received-only fallback",
+      "zero accepted",
+      "accepted and rejected"
+    ],
+    "invoice_filename": "invoice_51109304.pdf",
+    "grn_filename": "pair_14_blank_and_zero_grn.pdf",
+    "invoice_no": "51109304",
+    "grn_no": "GRN-2024-1014",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_14_blank_and_zero.json",
+    "replay_file": "replay/pair_14_blank_and_zero.json",
+    "expected_note": "Expected labels: blank GRN quantity -> null, received-only fallback, zero accepted, accepted and rejected"
+  },
+  {
+    "id": "pair_15_compact_two_page",
+    "name": "Compact two-page receipt without acceptance columns",
+    "description": "A two-page compact receipt prints only received quantities. Mix of exact, over, and short results is determined from received quantities.",
+    "cases": [
+      "compact layout",
+      "multi-page",
+      "over-receipt",
+      "shortage",
+      "received-only"
+    ],
+    "invoice_filename": "invoice_51109304.pdf",
+    "grn_filename": "pair_15_compact_two_page_grn.pdf",
+    "invoice_no": "51109304",
+    "grn_no": "GRN-2024-1015",
+    "grn_template": "compact_receipt",
+    "grn_pages": 2,
+    "expected_file": "expected/pair_15_compact_two_page.json",
+    "replay_file": "replay/pair_15_compact_two_page.json",
+    "expected_note": "Expected labels: compact layout, multi-page, over-receipt, shortage, received-only"
+  },
+  {
+    "id": "pair_16_multiple_absences",
+    "name": "Multiple invoice lines absent from GRN",
+    "description": "Only two of five invoice lines appear on a complete GRN. Three absent lines become Not on GRN after raw-text token checks; extracted rows still match.",
+    "cases": [
+      "multiple Not on GRN",
+      "absence evidence check",
+      "complete GRN extraction"
+    ],
+    "invoice_filename": "invoice_51109307.pdf",
+    "grn_filename": "pair_16_multiple_absences_grn.pdf",
+    "invoice_no": "51109307",
+    "grn_no": "GRN-2024-1016",
+    "grn_template": "warehouse_layout",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_16_multiple_absences.json",
+    "replay_file": "replay/pair_16_multiple_absences.json",
+    "expected_note": "Expected labels: multiple Not on GRN, absence evidence check, complete GRN extraction"
+  },
+  {
+    "id": "pair_17_name_variants_two_page",
+    "name": "Name and unit variants on a two-page classic GRN",
+    "description": "All rows use formatting variants (hyphenation, case, spacing, unit spelling) that normalize to exact matches. Two-page classic layout.",
+    "cases": [
+      "name variation",
+      "two-page classic layout",
+      "unit spelling variation"
+    ],
+    "invoice_filename": "invoice_51109307.pdf",
+    "grn_filename": "pair_17_name_variants_two_page_grn.pdf",
+    "invoice_no": "51109307",
+    "grn_no": "GRN-2024-1017",
+    "grn_template": "classic_table",
+    "grn_pages": 2,
+    "expected_file": "expected/pair_17_name_variants_two_page.json",
+    "replay_file": "replay/pair_17_name_variants_two_page.json",
+    "expected_note": "Expected labels: name variation, two-page classic layout, unit spelling variation"
+  },
+  {
+    "id": "pair_18_shortage_over_mix",
+    "name": "Shortage, over-receipt and blank row mix",
+    "description": "Mix of Short, Over-received, Matched, and one blank quantity row on a five-line invoice.",
+    "cases": [
+      "shortage",
+      "over-receipt",
+      "blank quantity -> Needs review"
+    ],
+    "invoice_filename": "invoice_51109307.pdf",
+    "grn_filename": "pair_18_shortage_over_mix_grn.pdf",
+    "invoice_no": "51109307",
+    "grn_no": "GRN-2024-1018",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_18_shortage_over_mix.json",
+    "replay_file": "replay/pair_18_shortage_over_mix.json",
+    "expected_note": "Expected labels: shortage, over-receipt, blank quantity -> Needs review"
+  },
+  {
+    "id": "pair_19_document_pack_fact",
+    "name": "Pack conversion stated on the GRN line itself",
+    "description": "Belkin is delivered as 3 boxes with an explicit document fact '1 box = 3 pcs' printed in the row. Python validates the fact from the quote and computes 9 pcs = invoice qty.",
+    "cases": [
+      "document pack fact",
+      "pack conversion deterministically validated",
+      "over-receipt"
+    ],
+    "invoice_filename": "invoice_51109305.pdf",
+    "grn_filename": "pair_19_document_pack_fact_grn.pdf",
+    "invoice_no": "51109305",
+    "grn_no": "GRN-2024-1019",
+    "grn_template": "warehouse_layout",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_19_document_pack_fact.json",
+    "replay_file": "replay/pair_19_document_pack_fact.json",
+    "expected_note": "Expected labels: document pack fact, pack conversion deterministically validated, over-receipt"
+  },
+  {
+    "id": "pair_20_mixed_review",
+    "name": "Two unknown pack units and a blank quantity",
+    "description": "Belkin and WD arrive in cartons with no pack fact in document or catalogue -> Needs review; Dell XPS has a blank quantity -> Needs review; the rest resolve deterministically without investigation.",
+    "cases": [
+      "unknown pack size -> Needs review",
+      "blank quantity -> Needs review",
+      "multiple unresolved rows"
+    ],
+    "invoice_filename": "invoice_51109305.pdf",
+    "grn_filename": "pair_20_mixed_review_grn.pdf",
+    "invoice_no": "51109305",
+    "grn_no": "GRN-2024-1020",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_20_mixed_review.json",
+    "replay_file": "replay/pair_20_mixed_review.json",
+    "expected_note": "Expected labels: unknown pack size -> Needs review, blank quantity -> Needs review, multiple unresolved rows"
+  },
+  {
+    "id": "pair_21_compact_absent_blank",
+    "name": "Compact receipt: absence confirmed despite another blank row",
+    "description": "Tab S9 is absent from the GRN -> Not on GRN even though another row (TP-Link) has a blank quantity. Blank quantity itself -> Needs review; JBL short; MacBook over.",
+    "cases": [
+      "Not on GRN with another blank row",
+      "blank quantity -> Needs review",
+      "compact layout",
+      "shortage",
+      "over-receipt"
+    ],
+    "invoice_filename": "invoice_51109302.pdf",
+    "grn_filename": "pair_21_compact_absent_blank_grn.pdf",
+    "invoice_no": "51109302",
+    "grn_no": "GRN-2024-1021",
+    "grn_template": "compact_receipt",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_21_compact_absent_blank.json",
+    "replay_file": "replay/pair_21_compact_absent_blank.json",
+    "expected_note": "Expected labels: Not on GRN with another blank row, blank quantity -> Needs review, compact layout, shortage, over-receipt"
+  },
+  {
+    "id": "pair_22_two_page_dispatch_mix",
+    "name": "Two-page dispatch receipt with shortage mix",
+    "description": "Full six-line receipt across two pages with accepted/rejected columns, two short lines and four exact matches.",
+    "cases": [
+      "two-page dispatch layout",
+      "shortage",
+      "accepted quantities"
+    ],
+    "invoice_filename": "invoice_51109302.pdf",
+    "grn_filename": "pair_22_two_page_dispatch_mix_grn.pdf",
+    "invoice_no": "51109302",
+    "grn_no": "GRN-2024-1022",
+    "grn_template": "two_page_dispatch",
+    "grn_pages": 2,
+    "expected_file": "expected/pair_22_two_page_dispatch_mix.json",
+    "replay_file": "replay/pair_22_two_page_dispatch_mix.json",
+    "expected_note": "Expected labels: two-page dispatch layout, shortage, accepted quantities"
+  },
+  {
+    "id": "pair_23_classic_review_mix",
+    "name": "Classic layout with accepted/rejected shortages and over-receipt",
+    "description": "Shortages driven by accepted/rejected quantities on three lines, one over-receipt and two exact matches, all in a classic table layout.",
+    "cases": [
+      "accepted precedence",
+      "rejected quantity",
+      "over-receipt",
+      "shortage",
+      "classic layout"
+    ],
+    "invoice_filename": "invoice_51109302.pdf",
+    "grn_filename": "pair_23_classic_review_mix_grn.pdf",
+    "invoice_no": "51109302",
+    "grn_no": "GRN-2024-1023",
+    "grn_template": "classic_table",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_23_classic_review_mix.json",
+    "replay_file": "replay/pair_23_classic_review_mix.json",
+    "expected_note": "Expected labels: accepted precedence, rejected quantity, over-receipt, shortage, classic layout"
+  },
+  {
+    "id": "pair_24_absence_challenged",
+    "name": "Absence challenged by raw-text brand token",
+    "description": "Buds2 Pro is absent from extracted rows, but the token 'samsung' appears in the GRN via another Samsung product. Conservative absence check leaves it in Needs review instead of Not on GRN.",
+    "cases": [
+      "absence challenged",
+      "raw-text token check",
+      "conservative review"
+    ],
+    "invoice_filename": "invoice_51109307.pdf",
+    "grn_filename": "pair_24_absence_challenged_grn.pdf",
+    "invoice_no": "51109307",
+    "grn_no": "GRN-2024-1024",
+    "grn_template": "modern_split",
+    "grn_pages": 1,
+    "expected_file": "expected/pair_24_absence_challenged.json",
+    "replay_file": "replay/pair_24_absence_challenged.json",
+    "expected_note": "Expected labels: absence challenged, raw-text token check, conservative review"
+  }
+]

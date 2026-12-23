@@ -1,0 +1,122 @@
+{
+  "pair_id": "pair_09_supplier_mismatch",
+  "provider": "replay",
+  "note": "Deterministic fixture replay data for tests and golden evaluation. It is not a live model output.",
+  "invoice": {
+    "document_role": "invoice",
+    "document_number": "51109303",
+    "supplier_name": "TechVision Distributors Pvt Ltd",
+    "referenced_invoice_number": null,
+    "po_reference": null,
+    "document_date": "12/08/2023",
+    "items": [
+      {
+        "product_name": "Samsung Galaxy S24 256GB Phantom Black",
+        "sku": null,
+        "quantity": 6,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "1. Samsung Galaxy S24 256GB Phantom 6.00 pcs 69,613.00 417,678.00 10% 459,445.80\nBlack"
+      },
+      {
+        "product_name": "Lenovo Tab P12 Pro 256GB Storm Grey",
+        "sku": null,
+        "quantity": 5,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "2. Lenovo Tab P12 Pro 256GB Storm Grey 5.00 pcs 43,706.00 218,530.00 10% 240,383.00"
+      },
+      {
+        "product_name": "TP-Link Archer AX73 WiFi 6 Router",
+        "sku": null,
+        "quantity": 8,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "3. TP-Link Archer AX73 WiFi 6 Router 8.00 pcs 12,767.00 102,136.00 10% 112,349.60"
+      },
+      {
+        "product_name": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+        "sku": null,
+        "quantity": 7,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "4. LG UltraGear 27 inch 165Hz Gaming 7.00 pcs 31,213.00 218,491.00 10% 240,340.10\nMonitor"
+      }
+    ]
+  },
+  "grn": {
+    "document_role": "grn",
+    "document_number": "GRN-2024-1009",
+    "supplier_name": "Orion Office Supplies Ltd",
+    "referenced_invoice_number": "51109303",
+    "po_reference": null,
+    "document_date": "19/08/2023",
+    "items": [
+      {
+        "product_name": "Samsung Galaxy S24 256GB Phantom Black",
+        "sku": null,
+        "quantity": 6,
+        "unit": "pcs",
+        "accepted_quantity": 6,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "1 Samsung Galaxy S24 256GB Phantom Black pcs 6 6 0 Complete"
+      },
+      {
+        "product_name": "Lenovo Tab P12 Pro 256GB Storm Grey",
+        "sku": null,
+        "quantity": 5,
+        "unit": "pcs",
+        "accepted_quantity": 5,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "2 Lenovo Tab P12 Pro 256GB Storm Grey pcs 5 5 0 Complete"
+      },
+      {
+        "product_name": "TP-Link Archer AX73 WiFi 6 Router",
+        "sku": null,
+        "quantity": 8,
+        "unit": "pcs",
+        "accepted_quantity": 8,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "3 TP-Link Archer AX73 WiFi 6 Router pcs 8 8 0 Complete"
+      },
+      {
+        "product_name": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+        "sku": null,
+        "quantity": 7,
+        "unit": "pcs",
+        "accepted_quantity": 7,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "4 LG UltraGear 27 inch 165Hz Gaming Monitor pcs 7 7 0 Complete"
+      }
+    ]
+  },
+  "agent": {}
+}

@@ -1,0 +1,183 @@
+{
+  "pair_id": "pair_05_exceptions",
+  "provider": "replay",
+  "note": "Deterministic fixture replay data for tests and golden evaluation. It is not a live model output.",
+  "invoice": {
+    "document_role": "invoice",
+    "document_number": "51109302",
+    "supplier_name": "TechVision Distributors Pvt Ltd",
+    "referenced_invoice_number": null,
+    "po_reference": null,
+    "document_date": "25/09/2023",
+    "items": [
+      {
+        "product_name": "Apple MacBook Air M2 8GB 256GB Silver",
+        "sku": null,
+        "quantity": 7,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "1. Apple MacBook Air M2 8GB 256GB 7.00 pcs 102,933.00 720,531.00 10% 792,584.10\nSilver"
+      },
+      {
+        "product_name": "TP-Link Archer AX73 WiFi 6 Router",
+        "sku": null,
+        "quantity": 5,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "2. TP-Link Archer AX73 WiFi 6 Router 5.00 pcs 15,075.00 75,375.00 10% 82,912.50"
+      },
+      {
+        "product_name": "Samsung Galaxy Tab S9 256GB Graphite",
+        "sku": null,
+        "quantity": 1,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "3. Samsung Galaxy Tab S9 256GB 1.00 pcs 76,786.00 76,786.00 10% 84,464.60\nGraphite"
+      },
+      {
+        "product_name": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+        "sku": null,
+        "quantity": 5,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "4. LG UltraGear 27 inch 165Hz Gaming 5.00 pcs 28,169.00 140,845.00 10% 154,929.50\nMonitor"
+      },
+      {
+        "product_name": "JBL Flip 6 Portable Bluetooth Speaker",
+        "sku": null,
+        "quantity": 4,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "5. JBL Flip 6 Portable Bluetooth Speaker 4.00 pcs 11,692.00 46,768.00 10% 51,444.80"
+      },
+      {
+        "product_name": "Vivo X100 Pro 256GB Asteroid Black",
+        "sku": null,
+        "quantity": 8,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "6. Vivo X100 Pro 256GB Asteroid Black 8.00 pcs 90,026.00 720,208.00 10% 792,228.80"
+      }
+    ]
+  },
+  "grn": {
+    "document_role": "grn",
+    "document_number": "GRN-2024-1005",
+    "supplier_name": "TechVision Distributors Pvt Ltd",
+    "referenced_invoice_number": "51109302",
+    "po_reference": null,
+    "document_date": "27/09/2023",
+    "items": [
+      {
+        "product_name": "Apple MacBook Air M2 8GB 256GB Silver",
+        "sku": null,
+        "quantity": 8,
+        "unit": "pcs",
+        "accepted_quantity": 8,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "1 Apple MacBook Air M2 8GB 256GB Silver 8 8 0 pcs Over-delivery accepted"
+      },
+      {
+        "product_name": "TP-Link Archer AX73 WiFi 6 Router",
+        "sku": null,
+        "quantity": 5,
+        "unit": "pcs",
+        "accepted_quantity": 5,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "2 TP-Link Archer AX73 WiFi 6 Router 5 5 0 pcs Complete"
+      },
+      {
+        "product_name": "Samsung Galaxy Tab S9 256GB Grey",
+        "sku": null,
+        "quantity": 1,
+        "unit": "pcs",
+        "accepted_quantity": 1,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "3 Samsung Galaxy Tab S9 256GB Grey 1 1 0 pcs Colour: Grey"
+      },
+      {
+        "product_name": "Samsung Galaxy Tab S9 256GB Beige",
+        "sku": null,
+        "quantity": 1,
+        "unit": "pcs",
+        "accepted_quantity": 1,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "4 Samsung Galaxy Tab S9 256GB Beige 1 1 0 pcs Colour: Beige"
+      },
+      {
+        "product_name": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+        "sku": null,
+        "quantity": null,
+        "unit": "pcs",
+        "accepted_quantity": null,
+        "rejected_quantity": null,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "5 LG UltraGear 27 inch 165Hz Gaming Monitor pcs Quantity column blank on\nreceipt"
+      },
+      {
+        "product_name": "Vivo X100 Pro 256GB Asteroid Black",
+        "sku": null,
+        "quantity": 8,
+        "unit": "pcs",
+        "accepted_quantity": 8,
+        "rejected_quantity": 0,
+        "pack_size": null,
+        "pack_base_unit": null,
+        "source_page": 1,
+        "source_quote": "6 Vivo X100 Pro 256GB Asteroid Black 8 8 0 pcs Complete"
+      }
+    ]
+  },
+  "agent": {
+    "3": [
+      {
+        "action": "search_catalogue",
+        "query": "Samsung Galaxy Tab S9 256GB Graphite",
+        "rationale": "Check whether the catalogue identifies the Graphite variant or provides evidence to distinguish it from Grey/Beige."
+      },
+      {
+        "action": "needs_review",
+        "confidence": 0.4,
+        "rationale": "Two GRN rows fit the description equally well (Samsung Galaxy Tab S9 256GB Grey and Samsung Galaxy Tab S9 256GB Beige). Neither matches the invoice colour Graphite, so no candidate can be chosen without guessing."
+      }
+    ]
+  }
+}

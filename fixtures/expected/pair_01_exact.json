@@ -1,0 +1,112 @@
+{
+  "pair_id": "pair_01_exact",
+  "description": "Four-line invoice received in full with accepted/rejected columns present.",
+  "cases": [
+    "exact match",
+    "multi-item",
+    "accepted quantities visible"
+  ],
+  "expected_pair_check": {
+    "valid": true,
+    "supplier_match": true,
+    "invoice_reference_match": true,
+    "po_reference_match": null
+  },
+  "review_plan": [],
+  "rows": [
+    {
+      "invoice_index": 1,
+      "invoice_product": "Samsung Galaxy S24 256GB Phantom Black",
+      "invoice_quantity": 6,
+      "invoice_unit": "pcs",
+      "grn_line_index": 1,
+      "grn_product": "Samsung Galaxy S24 256GB Phantom Black",
+      "received_quantity": 6,
+      "accepted_quantity": 6,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Matched",
+      "initial_difference": 0.0,
+      "final_status": "Matched",
+      "final_difference": 0.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Unique normalized-name match; deterministic calculation."
+    },
+    {
+      "invoice_index": 2,
+      "invoice_product": "Lenovo Tab P12 Pro 256GB Storm Grey",
+      "invoice_quantity": 5,
+      "invoice_unit": "pcs",
+      "grn_line_index": 2,
+      "grn_product": "Lenovo Tab P12 Pro 256GB Storm Grey",
+      "received_quantity": 5,
+      "accepted_quantity": 5,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Matched",
+      "initial_difference": 0.0,
+      "final_status": "Matched",
+      "final_difference": 0.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Unique normalized-name match; deterministic calculation."
+    },
+    {
+      "invoice_index": 3,
+      "invoice_product": "TP-Link Archer AX73 WiFi 6 Router",
+      "invoice_quantity": 8,
+      "invoice_unit": "pcs",
+      "grn_line_index": 3,
+      "grn_product": "TP-Link Archer AX73 WiFi 6 Router",
+      "received_quantity": 8,
+      "accepted_quantity": 8,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Matched",
+      "initial_difference": 0.0,
+      "final_status": "Matched",
+      "final_difference": 0.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Unique normalized-name match; deterministic calculation."
+    },
+    {
+      "invoice_index": 4,
+      "invoice_product": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+      "invoice_quantity": 7,
+      "invoice_unit": "pcs",
+      "grn_line_index": 4,
+      "grn_product": "LG UltraGear 27 inch 165Hz Gaming Monitor",
+      "received_quantity": 7,
+      "accepted_quantity": 7,
+      "rejected_quantity": 0,
+      "grn_unit": "pcs",
+      "initial_status": "Matched",
+      "initial_difference": 0.0,
+      "final_status": "Matched",
+      "final_difference": 0.0,
+      "final_decision_state": "auto",
+      "paired_after_review": true,
+      "notes": "Unique normalized-name match; deterministic calculation."
+    }
+  ],
+  "expected_unmatched_grn_indices": [],
+  "expected_summary": {
+    "total": 4,
+    "matched": 4,
+    "short": 0,
+    "over_received": 0,
+    "needs_review": 0,
+    "not_on_grn": 0
+  },
+  "expected_summary_after_review": {
+    "total": 4,
+    "matched": 4,
+    "short": 0,
+    "over_received": 0,
+    "needs_review": 0,
+    "not_on_grn": 0
+  },
+  "notes": "Expected values are declared from fixture data; code (not a model) computes differences and statuses."
+}
