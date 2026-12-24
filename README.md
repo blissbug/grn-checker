@@ -1,9 +1,68 @@
 # GRN Checker
 
-Compare one text-based invoice PDF with one text-based goods received note (GRN).
-The application extracts cited fields, checks the documents and reconciles quantities.
-Uncertain rows go to a reviewer instead of being presented as verified shortages.
-This is a local-development MVP, not a production financial control.
+GRN Checker compares an invoice with a goods received note (GRN) and identifies
+matched, short, over-received, missing and uncertain items. It is built for
+warehouse, procurement and finance teams that need an auditable answer instead
+of trusting an opaque model summary.
+
+**Live demo:** <https://grn-checker.onrender.com/>
+
+> The demo runs on Render Free and may be asleep after a period of inactivity.
+> If it does not open immediately, wait a little for the service to wake up and
+> refresh the page.
+>
+> The hosted demo currently supports the included sample pairs only. No Gemini
+> API key has been added to the public deployment, and authentication/access
+> protection has not been implemented yet. To try your own PDFs, run the app
+> locally and provide `GEMINI_API_KEY` (or use the local Ollama provider).
+
+**Demo video:** [Watch the recorded walkthrough](docs/demo/grn-checker-walkthrough.webm)
+
+The walkthrough is a repo-local recording of the hosted sample workflow. If you
+upload it to YouTube, Loom or another video host, replace the link above with
+the public URL.
+
+## The problem
+
+The difficult case is not simply extracting two numbers. For example, an
+invoice may say `10 pcs` while the GRN says `2 cartons`, with no documented
+carton-to-piece conversion. A model can guess incorrectly, and a deterministic
+comparison cannot safely subtract incompatible units. Treating that row as a
+shortage would create a false operational or financial result.
+
+The system therefore separates **extraction and investigation** from
+**validation, conversion, arithmetic and final status assignment**. Unresolved
+rows stay in `Needs review` with no fabricated numeric shortage. A reviewer can
+confirm a cited conversion, select a different GRN line, enter an explicitly
+labelled manual quantity, or add a reasoned conversion for that row.
+
+## What I tried
+
+- **Gemini** for structured PDF extraction and bounded investigation of
+  ambiguous product matches.
+- **Ollama (`qwen2.5:3b`)** as a local alternative and benchmark candidate.
+- **Deterministic replay** to test the reconciliation engine, validation rules,
+  reviewer workflow and exports independently of model variability.
+- **Catalogue/document evidence checks** for pack conversions instead of
+  allowing model confidence to invent pack sizes.
+
+The model boundary returns structured fields and proposals only. Python owns
+matching checks, unit conversion, arithmetic and the final status.
+
+## Results
+
+| Evaluation | Result | What it measures |
+| --- | ---: | --- |
+| Deterministic replay | **24/24 pairs**; **127/127 rows exact** | End-to-end harness and reconciliation correctness |
+| Gemini `gemini-3.5-flash-lite` | **23/24 pairs**; **126/127 rows** | Live extraction and investigation on the fixture suite |
+| Ollama `qwen2.5:3b` | Not promoted to default | Local trials hit timeout/token-repeat failures |
+
+The live benchmark is not a claim of production accuracy: the fixtures are
+text-based and partly synthetic, and the MVP does not support OCR, multi-GRN
+matching, tax/value reconciliation, authentication or durable hosted storage.
+See [`docs/EVALUATION.md`](docs/EVALUATION.md) and
+[`docs/GEMINI_EVALUATION.md`](docs/GEMINI_EVALUATION.md) for the recorded
+evaluation details.
 
 ## How it works
 
@@ -21,25 +80,47 @@ Invoice + GRN -> PDF text -> model extraction -> evidence and pair validation
                 CSV with evidence
 ```
 
-`src/grn_checker/pipeline/runner.py` orchestrates the pipeline. The provider boundary
-supports Ollama, Gemini and deterministic fixture replay. `reconcile.py` and
-`conversion.py` implement the checks and arithmetic; the model does not assign final
-statuses or calculate differences. Run events, source evidence and reviewer actions
-are stored locally.
+`src/grn_checker/pipeline/runner.py` orchestrates the pipeline. The provider
+boundary supports Ollama, Gemini and deterministic fixture replay.
+`reconcile.py` and `conversion.py` implement the checks and arithmetic; the
+model does not assign final statuses or calculate differences. Run events,
+source evidence, reviewer actions and uploaded PDFs are stored locally in
+SQLite-backed run storage.
 
-Only explicit document or catalogue pack facts justify conversions. When accepted
-quantity is printed it takes precedence over received quantity; both remain visible.
+Key features:
+
+- Evidence-backed extraction with page and source-text references.
+- Deterministic SKU/name matching, unit validation, pack conversion and
+  quantity reconciliation.
+- Bounded investigation for ambiguous rows; model confidence never
+  auto-accepts a result.
+- Reviewer actions: confirm, edit, reject, manual quantities and explicit
+  per-row pack conversions, all persisted in an audit trail.
+- A results table, evidence inspector, CSV export and **Previous runs** page
+  for reopening stored comparisons.
+- 24 labelled fixture pairs, including shortages, over-receipts, zero
+  receipts, duplicate/split rows, missing items and adversarial document text.
+
+Only explicit document, catalogue or reviewer-entered pack facts justify
+conversions. Reviewer-entered conversions are scoped to the row/run and audited;
+they are not silently added to the catalogue. When accepted quantity is printed
+it takes precedence over received quantity; both remain visible.
 An unresolved row has no numeric difference. An absent item is `Not on GRN` only
 after a successful full extraction and explicit absence check. A failed document
 pair check prevents row-level review; completed reports can still be exported.
 
-Reviewers can enter a manual receipt quantity and reason under Edit, including
-for an item absent from the GRN. The manual amount replaces the received/accepted
-quantity used for calculation; the original extracted amounts remain unchanged.
-The report, CSV and review log identify the manual amount and its reason. When
-no GRN line is selected, the amount must be in the invoice unit.
+Reviewer-entered quantities and conversions are labelled, reasoned and audited;
+they do not overwrite the original extracted values.
 
-## Local setup
+## Setup and documentation
+
+- [Product and engineering decisions](DECISIONS.md)
+- [Replay evaluation](docs/EVALUATION.md)
+- [Gemini evaluation](docs/GEMINI_EVALUATION.md)
+- [Sample fixtures](samples/README.md)
+- [API docs](http://127.0.0.1:8000/docs) when running locally
+
+### Local setup
 
 Requirements: Python 3.11–3.14, [uv](https://docs.astral.sh/uv/), Node.js
 and npm. The default extraction provider is Gemini with
