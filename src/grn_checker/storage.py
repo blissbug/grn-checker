@@ -292,6 +292,26 @@ class Storage:
         assert result is not None
         return result
 
+    def update_report_with_review(
+        self, run_id: str, report: ReportOut, row_id: str, action: ReviewAction, payload: dict[str, Any]
+    ) -> None:
+        """Commit report and its audit record together."""
+        now = utc_now()
+        with self._lock, self._connect() as conn:
+            stored = conn.execute("SELECT detail_json FROM runs WHERE id = ?", (run_id,)).fetchone()
+            if stored is None:
+                raise KeyError(f"Unknown run {run_id}")
+            detail = RunDetailOut.model_validate_json(stored["detail_json"])
+            detail.report = report
+            detail.updated_at = now
+            conn.execute("UPDATE runs SET updated_at = ?, detail_json = ? WHERE id = ?",
+                         (now, detail.model_dump_json(), run_id))
+            self._write_artifacts(conn, run_id, detail.documents, report, None, replace_only=True)
+            conn.execute(
+                "INSERT INTO review_events (run_id, row_id, action, payload_json, created_at) VALUES (?,?,?,?,?)",
+                (run_id, row_id, action, json.dumps(payload, ensure_ascii=False, default=str), now),
+            )
+
     def get_run(self, run_id: str) -> RunDetailOut | None:
         with self._connect() as conn:
             row = conn.execute("SELECT detail_json FROM runs WHERE id = ?", (run_id,)).fetchone()

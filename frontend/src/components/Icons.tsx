@@ -77,12 +77,38 @@ export function StatusIcon({ status, size = 14 }: { status: Status; size?: numbe
   }
 }
 
-export function BrandIcon(props: IconProps) {
+export function BrandIcon({ size = 36 }: IconProps) {
   return (
-    <svg {...base({ strokeWidth: 2, ...props })}>
-      <path d="M7 3h7l5 5v13H7z" />
-      <path d="M14 3v5h5" />
-      <path d="m10 14 2 2 4-4" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 9 9"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="9" height="9" fill="#3B4CDB" />
+      <path d="M2 1h4v1h1v6H2z" fill="#fff" />
+      <path d="M3 5h1v1h1V5h1V4h1v1H6v1H5v1H4V6H3z" fill="#161A33" />
+    </svg>
+  );
+}
+
+export function PixelDocIcon({ size = 44 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 11 11"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="11" height="11" fill="#fff" />
+      <path
+        d="M5 2h1v1h1v1h1v1H6v3H5V5H3V4h1V3h1zM2 8h7v1H2z"
+        fill="#3B4CDB"
+      />
     </svg>
   );
 }

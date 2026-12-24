@@ -231,7 +231,7 @@ def _set_review(row: RowOut, reasons: list[Issue]) -> None:
 
 def finalize_row(row: RowOut) -> None:
     """Derive status, review reasons, and arithmetic from stored deterministic fields."""
-    if row.is_absence:
+    if row.is_absence and row.manual_quantity is None:
         row.pairing_state = "none"
         row.conversion = None
         row.can_confirm = False
@@ -250,7 +250,7 @@ def finalize_row(row: RowOut) -> None:
             row.decision_state = "auto"
         return
 
-    if row.grn_line is None or row.decision_state == "rejected":
+    if (row.grn_line is None and row.manual_quantity is None) or row.decision_state == "rejected":
         row.pairing_state = "none"
         reasons: list[Issue] = []
         if row.decision_state == "rejected":
@@ -287,7 +287,9 @@ def finalize_row(row: RowOut) -> None:
 
     conversion = row.conversion
     inv_qty = row.invoice_line.effective_quantity
-    grn_qty = row.grn_line.effective_quantity
+    grn_qty = row.manual_quantity.quantity if row.manual_quantity else (
+        row.grn_line.effective_quantity if row.grn_line else None
+    )
     if (
         conversion is None
         or conversion.kind == "unresolved"
@@ -324,6 +326,8 @@ def finalize_row(row: RowOut) -> None:
         row.status = "Short"
         row.difference = diff
         row.status_phrase = StatusPhrase(label="Short", detail=f"Short by {format_number(-diff)} {base_label}")
+    if row.manual_quantity:
+        row.status_phrase.detail = f"{row.status_phrase.detail} (manual quantity)"
 
 
 def summarize_rows(rows: list[RowOut]) -> SummaryOut:

@@ -97,7 +97,7 @@ def test_list_samples_endpoint(client: TestClient) -> None:
     samples = response.json()
     assert len(samples) == 24
     first = next(item for item in samples if item["id"] == "pair_01_exact")
-    assert first["name"] == "Exact multi-item receipt"
+    assert first["name"] == "All items received in full"
     assert first["invoice_filename"] == "invoice_51109303.pdf"
     assert first["grn_filename"] == "pair_01_exact_grn.pdf"
     assert first["cases"] == ["exact match", "multi-item", "accepted quantities visible"]
@@ -241,16 +241,13 @@ def test_review_endpoint_confirm_edit_reject_and_conflicts(client: TestClient) -
     assert conflict.status_code == 409
     assert "no pending, valid proposal" in conflict.json()["detail"]
 
-    # Edit the WD row with an invalid pack fact for its product -> deterministic Needs review.
+    # An incompatible fact is rejected without saving a partial decision.
     edited = client.post(
         f"/api/runs/{run_id}/rows/row-inv-4/review",
         json={"action": "edit", "grn_line_id": "grn-4", "pack_fact_id": "pack-sony-zve10-carton"},
     )
-    assert edited.status_code == 200
-    wd = next(item for item in edited.json()["report"]["rows"] if item["id"] == "row-inv-4")
-    assert wd["status"] == "Needs review" and wd["difference"] is None
-    assert wd["decision_state"] == "edited"
-    assert [item["code"] for item in wd["issues"]] == ["pack_fact_product_mismatch"]
+    assert edited.status_code == 422
+    assert "does not match" in edited.json()["detail"]
 
     # Reject the already edited row.
     rejected = client.post(f"/api/runs/{run_id}/rows/row-inv-4/review", json={"action": "reject"})
@@ -259,11 +256,11 @@ def test_review_endpoint_confirm_edit_reject_and_conflicts(client: TestClient) -
     assert wd_rejected["status"] == "Needs review" and wd_rejected["difference"] is None
     assert wd_rejected["decision_state"] == "rejected"
     assert wd_rejected["pairing_state"] == "none"
-    assert [event["action"] for event in rejected.json()["review_events"]] == ["confirm", "edit", "reject"]
+    assert [event["action"] for event in rejected.json()["review_events"]] == ["confirm", "reject"]
 
     # Reload through the API to confirm persistence.
     fetched = client.get(f"/api/runs/{run_id}").json()
-    assert [event["action"] for event in fetched["review_events"]] == ["confirm", "edit", "reject"]
+    assert [event["action"] for event in fetched["review_events"]] == ["confirm", "reject"]
     assert next(item for item in fetched["report"]["rows"] if item["id"] == "row-inv-2")["status"] == "Matched"
 
 
@@ -327,8 +324,10 @@ def test_export_csv_for_completed_run(client: TestClient, fixtures_dir: Path) ->
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/csv")
     assert response.headers["content-disposition"] == (
-        'attachment; filename="grn-check-pair_04_pack_conversion.csv"'
+        'attachment; filename="grn-check-pair_04_pack_conversion-draft.csv"'
     )
+    parsed = list(csv.DictReader(io.StringIO(response.content.decode("utf-8-sig"))))
+    assert parsed and all(row["report_state"] == "draft" for row in parsed)
     body = response.content.decode("utf-8")
     assert body.startswith("\ufeff")
     reader = csv.DictReader(io.StringIO(body.lstrip("\ufeff")))

@@ -33,6 +33,12 @@ An unresolved row has no numeric difference. An absent item is `Not on GRN` only
 after a successful full extraction and explicit absence check. A failed document
 pair check prevents row-level review; completed reports can still be exported.
 
+Reviewers can enter a manual receipt quantity and reason under Edit, including
+for an item absent from the GRN. The manual amount replaces the received/accepted
+quantity used for calculation; the original extracted amounts remain unchanged.
+The report, CSV and review log identify the manual amount and its reason. When
+no GRN line is selected, the amount must be in the invoice unit.
+
 ## Local setup
 
 Requirements: Python 3.11–3.14, [uv](https://docs.astral.sh/uv/), Node.js
@@ -58,7 +64,7 @@ uv run grn-checker serve
 Open <http://127.0.0.1:8000>. Select a sample or upload one text-based invoice
 and one text-based GRN. Curated upload-ready copies are in `samples/` (see
 `samples/README.md`); all 24 fixture pairs are also available through the
-**Load sample** picker. The default is Gemini `gemini-3.5-flash-lite`; cloud use
+**Try a sample** picker, including a one-click suggested first try. The default is Gemini `gemini-3.5-flash-lite`; cloud use
 sends document content to Google and is visible in the run trace. To use the
 separate local Ollama provider instead:
 
@@ -151,14 +157,19 @@ No credit card is required for the Free compute plan.
 - For live Gemini extraction, add `GEMINI_API_KEY` as an environment secret in
   the Render service and change `MODEL_PROVIDER` to `gemini`. The service URL is
   public and the app has no authentication, so anyone with the URL could use
-  the key; add access control first. The Gemini project must also have quota
-  (the current local key is over its monthly spending cap).
+  the key; add access control first. The Gemini project must also have quota.
 - Render Free gives 0.1 CPU / 512 MB RAM, spins the service down after 15
   minutes without traffic, and takes about a minute to wake on the next request.
-- The Free filesystem is ephemeral: SQLite, run history and uploaded PDFs are
-  lost on spin-down, restart or redeploy. Fixtures and the built UI are in the
-  image, so included samples and the Load sample picker still work after a
-  restart. Persistent disks require a paid instance.
+- The Free filesystem is ephemeral: SQLite, uploaded PDFs and the **Previous
+  runs** history page are lost on spin-down, restart or redeploy. Fixtures and
+  the built UI are in the image, so included samples and the Try a sample picker
+  still work after a restart. Persistent disks require a paid instance and are
+  not configured in `render.yaml`.
+- The **Previous runs** page works on Render while the instance keeps its data:
+  it lists the latest 200 stored runs newest first and opens any run for review,
+  evidence and CSV export. For durable history on Render, attach a paid
+  persistent disk and point `DATA_DIR` at its mount path on a single instance;
+  add access control before storing real uploaded documents on a public URL.
 - The container listens on Render's `$PORT` and exposes `/api/health` for
   Render's health check.
 
@@ -199,11 +210,9 @@ See `docs/EVALUATION.md` for details. Live model benchmarks are recorded separat
 
 Gemini `gemini-3.5-flash-lite` is the current default extraction provider. A
 single-pair live smoke test passed (4/4 matched, 4/4 invoice and GRN lines
-valid, prompt versions `extract-v3` / `investigate-v1`). A full 24-pair Gemini
-benchmark was attempted on 2026-12-23 but every pair failed before extraction
-with HTTP 429 ("Your project has exceeded its monthly spending cap"); no
-full-suite live accuracy is available. Raise the Gemini API project spend cap
-or use a key from another project, then rerun the benchmark command above. See
+valid, prompt versions `extract-v3` / `investigate-v1`). The full 24-pair Gemini
+benchmark on 2026-12-23 passed 23/24 pairs and 126/127 rows; the remaining
+row was kept in review with a different proposed pairing. See
 `docs/GEMINI_EVALUATION.md`. The separate Ollama provider remains available for
 local trials. See `docs/OLLAMA_EVALUATION.md` if present for the separately
 measured local model. Neither result proves correctness on real warehouse

@@ -8,6 +8,7 @@ from .reconcile import format_number
 from .schemas import RowOut, RunDetailOut
 
 CSV_COLUMNS = [
+    "report_state",
     "invoice_line",
     "invoice_product",
     "invoice_sku",
@@ -19,6 +20,9 @@ CSV_COLUMNS = [
     "received_quantity",
     "accepted_quantity",
     "rejected_quantity",
+    "manual_quantity",
+    "manual_quantity_unit",
+    "manual_quantity_reason",
     "grn_unit",
     "invoiced_base",
     "received_base",
@@ -54,11 +58,12 @@ def _evidence_refs(row: RowOut) -> str:
     return " | ".join(refs)
 
 
-def row_to_csv_record(row: RowOut) -> dict[str, Any]:
+def row_to_csv_record(row: RowOut, *, report_state: str = "") -> dict[str, Any]:
     inv = row.invoice_line
     grn = row.grn_line if row.pairing_state != "none" else None
     computed = row.status in ("Matched", "Short", "Over-received")
     return {
+        "report_state": report_state,
         "invoice_line": inv.index,
         "invoice_product": inv.product_name or "",
         "invoice_sku": inv.sku or "",
@@ -70,6 +75,9 @@ def row_to_csv_record(row: RowOut) -> dict[str, Any]:
         "received_quantity": _quantity(grn.quantity) if grn is not None else "",
         "accepted_quantity": _quantity(grn.accepted_quantity) if grn is not None else "",
         "rejected_quantity": _quantity(grn.rejected_quantity) if grn is not None else "",
+        "manual_quantity": _quantity(row.manual_quantity.quantity) if row.manual_quantity else "",
+        "manual_quantity_unit": row.manual_quantity.unit if row.manual_quantity else "",
+        "manual_quantity_reason": row.manual_quantity.reason if row.manual_quantity else "",
         "grn_unit": (grn.unit or "") if grn is not None else "",
         "invoiced_base": _number(row.invoiced_base) if computed else "",
         "received_base": _number(row.received_base) if computed else "",
@@ -89,12 +97,18 @@ def report_to_csv(detail: RunDetailOut) -> str:
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=CSV_COLUMNS, lineterminator="\n")
     writer.writeheader()
+    report_state = "draft" if not detail.report.pair_check.valid or any(
+        row.status == "Needs review" for row in detail.report.rows
+    ) else "no pending decisions"
     for row in detail.report.rows:
-        writer.writerow(row_to_csv_record(row))
+        writer.writerow(row_to_csv_record(row, report_state=report_state))
     # UTF-8 BOM keeps Excel happy while remaining readable UTF-8.
     return "\ufeff" + buffer.getvalue()
 
 
 def csv_filename(detail: RunDetailOut) -> str:
     base = (detail.sample_id or detail.id or "report").replace(" ", "_")
-    return f"grn-check-{base}.csv"
+    draft = detail.report is not None and (
+        not detail.report.pair_check.valid or any(row.status == "Needs review" for row in detail.report.rows)
+    )
+    return f"grn-check-{base}{'-draft' if draft else ''}.csv"

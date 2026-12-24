@@ -147,7 +147,7 @@ def grn_row(
 PAIRS: list[dict[str, Any]] = [
     {
         "id": "pair_01_exact",
-        "name": "Exact multi-item receipt",
+        "name": "All items received in full",
         "invoice_no": "51109303",
         "grn_no": "GRN-2024-1001",
         "grn_date": "14/08/2023",
@@ -163,7 +163,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_02_shortage",
-        "name": "Partial shortages with accepted/rejected",
+        "name": "Some items short, others complete",
         "invoice_no": "51109304",
         "grn_no": "GRN-2024-1002",
         "grn_date": "09/10/2023",
@@ -181,7 +181,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_03_name_variation",
-        "name": "Product-name formatting variations",
+        "name": "Same items, different spelling",
         "invoice_no": "51109307",
         "grn_no": "GRN-2024-1003",
         "grn_date": "14/01/2024",
@@ -198,7 +198,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_04_pack_conversion",
-        "name": "Pack conversion, over-receipt and unknown conversion",
+        "name": "Cartons vs pieces (needs approval)",
         "invoice_no": "51109305",
         "grn_no": "GRN-2024-1004",
         "grn_date": "12/03/2024",
@@ -217,7 +217,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_05_exceptions",
-        "name": "Ambiguous match, blank quantity and absent product",
+        "name": "Unclear match, blank and missing",
         "invoice_no": "51109302",
         "grn_no": "GRN-2024-1005",
         "grn_date": "27/09/2023",
@@ -236,7 +236,7 @@ PAIRS: list[dict[str, Any]] = [
     # ---------------------------------------------------------------- invoice 51109303
     {
         "id": "pair_06_zero_receipt",
-        "name": "Zero-quantity receipt (nothing delivered)",
+        "name": "Nothing delivered (all zero)",
         "invoice_no": "51109303",
         "grn_no": "GRN-2024-1006",
         "grn_date": "16/08/2023",
@@ -252,7 +252,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_07_split_rows",
-        "name": "Split receipt across two GRN rows",
+        "name": "One item split across two GRN rows",
         "invoice_no": "51109303",
         "grn_no": "GRN-2024-1007",
         "grn_date": "17/08/2023",
@@ -286,7 +286,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_09_supplier_mismatch",
-        "name": "GRN supplier does not match invoice supplier",
+        "name": "GRN supplier does not match invoice",
         "invoice_no": "51109303",
         "grn_no": "GRN-2024-1009",
         "grn_date": "19/08/2023",
@@ -303,7 +303,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_10_unit_unresolved",
-        "name": "Incompatible unit on one GRN row",
+        "name": "One item uses an unknown unit (kg)",
         "invoice_no": "51109303",
         "grn_no": "GRN-2024-1010",
         "grn_date": "20/08/2023",
@@ -320,7 +320,7 @@ PAIRS: list[dict[str, Any]] = [
     # ---------------------------------------------------------------- invoice 51109304
     {
         "id": "pair_11_accepted_precedence",
-        "name": "Accepted quantity precedence across all rows",
+        "name": "Accepted quantity takes priority",
         "invoice_no": "51109304",
         "grn_no": "GRN-2024-1011",
         "grn_date": "11/10/2023",
@@ -338,7 +338,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_12_duplicate_grn_rows",
-        "name": "Duplicate GRN rows compete for one invoice line",
+        "name": "Duplicate GRN rows for one item",
         "invoice_no": "51109304",
         "grn_no": "GRN-2024-1012",
         "grn_date": "12/10/2023",
@@ -357,7 +357,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_13_adversarial_note",
-        "name": "Adversarial instructions embedded in GRN text",
+        "name": "GRN has misleading instructions",
         "invoice_no": "51109304",
         "grn_no": "GRN-2024-1013",
         "grn_date": "13/10/2023",
@@ -383,7 +383,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_14_blank_and_zero",
-        "name": "Blank quantity, zero acceptance and received-only rows",
+        "name": "Blank quantity and zero accepted",
         "invoice_no": "51109304",
         "grn_no": "GRN-2024-1014",
         "grn_date": "14/10/2023",
@@ -401,7 +401,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_15_compact_two_page",
-        "name": "Compact two-page receipt without acceptance columns",
+        "name": "Compact two-page receipt",
         "invoice_no": "51109304",
         "grn_no": "GRN-2024-1015",
         "grn_date": "15/10/2023",
@@ -421,7 +421,7 @@ PAIRS: list[dict[str, Any]] = [
     # ---------------------------------------------------------------- invoice 51109307
     {
         "id": "pair_16_multiple_absences",
-        "name": "Multiple invoice lines absent from GRN",
+        "name": "Three items missing from the GRN",
         "invoice_no": "51109307",
         "grn_no": "GRN-2024-1016",
         "grn_date": "16/01/2024",
@@ -435,7 +435,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_17_name_variants_two_page",
-        "name": "Name and unit variants on a two-page classic GRN",
+        "name": "Different spellings, two-page GRN",
         "invoice_no": "51109307",
         "grn_no": "GRN-2024-1017",
         "grn_date": "17/01/2024",
@@ -453,7 +453,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_24_absence_challenged",
-        "name": "Absence challenged by raw-text brand token",
+        "name": "Possibly missing: kept for review",
         "invoice_no": "51109307",
         "grn_no": "GRN-2024-1024",
         "grn_date": "18/01/2024",
@@ -467,7 +467,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_18_shortage_over_mix",
-        "name": "Shortage, over-receipt and blank row mix",
+        "name": "Short, over-received, blank rows",
         "invoice_no": "51109307",
         "grn_no": "GRN-2024-1018",
         "grn_date": "19/01/2024",
@@ -485,7 +485,7 @@ PAIRS: list[dict[str, Any]] = [
     # ---------------------------------------------------------------- invoice 51109305
     {
         "id": "pair_19_document_pack_fact",
-        "name": "Pack conversion stated on the GRN line itself",
+        "name": "Pack size written on the GRN",
         "invoice_no": "51109305",
         "grn_no": "GRN-2024-1019",
         "grn_date": "15/03/2024",
@@ -512,7 +512,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_20_mixed_review",
-        "name": "Two unknown pack units and a blank quantity",
+        "name": "Unknown pack sizes, blank quantity",
         "invoice_no": "51109305",
         "grn_no": "GRN-2024-1020",
         "grn_date": "16/03/2024",
@@ -531,7 +531,7 @@ PAIRS: list[dict[str, Any]] = [
     # ---------------------------------------------------------------- invoice 51109302
     {
         "id": "pair_21_compact_absent_blank",
-        "name": "Compact receipt: absence confirmed despite another blank row",
+        "name": "Missing item plus a blank quantity",
         "invoice_no": "51109302",
         "grn_no": "GRN-2024-1021",
         "grn_date": "28/09/2023",
@@ -548,7 +548,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_22_two_page_dispatch_mix",
-        "name": "Two-page dispatch receipt with shortage mix",
+        "name": "Two-page receipt with short items",
         "invoice_no": "51109302",
         "grn_no": "GRN-2024-1022",
         "grn_date": "29/09/2023",
@@ -567,7 +567,7 @@ PAIRS: list[dict[str, Any]] = [
     },
     {
         "id": "pair_23_classic_review_mix",
-        "name": "Classic layout with accepted/rejected shortages and over-receipt",
+        "name": "Mixed shortages and over-receipt",
         "invoice_no": "51109302",
         "grn_no": "GRN-2024-1023",
         "grn_date": "30/09/2023",

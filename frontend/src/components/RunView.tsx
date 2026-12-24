@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { formatTimestamp } from "../format";
 import type { Health, ReviewRequest, RowOut, RunDetail } from "../types";
-import { AlertIcon, CheckIcon, ChevronRightIcon, DownloadIcon, SparkIcon } from "./Icons";
+import { AlertIcon, CheckIcon, ChevronRightIcon, SparkIcon } from "./Icons";
 import { EvidencePanel } from "./EvidencePanel";
 import { ResultsTable } from "./ResultsTable";
 import { RunTracker } from "./RunTracker";
@@ -174,6 +175,13 @@ function AuditTrail({ detail }: { detail: RunDetail }) {
                             : "none"}
                         </span>
                       </div>
+                      {after.manual_quantity != null && (
+                        <div className="audit-event__detail">
+                          Manual quantity: {String((after.manual_quantity as Record<string, unknown>).quantity)}{" "}
+                          {String((after.manual_quantity as Record<string, unknown>).unit)} —{" "}
+                          {String((after.manual_quantity as Record<string, unknown>).reason)}
+                        </div>
+                      )}
                     </li>
                   );
                 })}
@@ -212,9 +220,18 @@ export function RunView({
   reviewBusy: boolean;
   reviewError: string | null;
   reviewNotice: string | null;
-  onReview: (rowId: string, payload: ReviewRequest) => void;
+  onReview: (rowId: string, payload: ReviewRequest) => Promise<boolean>;
   onClearReviewFeedback: () => void;
 }) {
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  useEffect(() => {
+    if (!inspectorOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setInspectorOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [inspectorOpen]);
   const report = detail.report;
   const completed = detail.status === "completed" && report != null;
   const exportDisabled = !completed || exporting;
@@ -224,53 +241,33 @@ export function RunView({
 
   return (
     <div className="run-view">
-      <div className="run-header card">
-        <div className="run-header__main">
-          <button type="button" className="btn btn--ghost btn--sm run-header__back" onClick={onBack}>
-            <ChevronRightIcon size={15} className="flip-x" />
-            New run
+      <div className="run-top">
+        <div className="run-top__left">
+          <button type="button" className="run-back" onClick={onBack}>
+            &lsaquo; New run
           </button>
-          <div className="run-header__titles">
-            <h1 className="run-header__title">
-              {detail.sample_id ? detail.sample_id.replaceAll("_", " ") : "Reconciliation run"}
-            </h1>
-            <div className="run-header__meta">
-              <span className="mono">{detail.id}</span>
-              <span>·</span>
-              <span>{formatTimestamp(detail.created_at)}</span>
-              {detail.sample_id && (
-                <>
-                  <span>·</span>
-                  <span className="chip chip--sample">Labelled sample</span>
-                </>
-              )}
-            </div>
+          <h1 className="run-title">Reconciliation</h1>
+          <div className="run-files">
+            {detail.invoice_filename}
+            {detail.invoice_filename && detail.grn_filename && " · "}
+            {detail.grn_filename}
+          </div>
+          <div className="run-header__meta">
+            {completed && report ? <>Processing complete · {!report.pair_check.valid
+              ? "Document pair requires attention"
+              : report.summary.needs_review > 0 ? `Awaiting review (${report.summary.needs_review})` : "Review complete"}</>
+              : detail.status === "failed" ? "Processing failed" : "Processing"}
           </div>
         </div>
-        <div className="run-header__right">
-          <div className="file-pills">
-            {detail.invoice_filename && (
-              <span className="file-pill" title={detail.invoice_filename}>
-                <span className="file-pill__tag">Invoice</span>
-                {detail.invoice_filename}
-              </span>
-            )}
-            {detail.grn_filename && (
-              <span className="file-pill" title={detail.grn_filename}>
-                <span className="file-pill__tag file-pill__tag--grn">GRN</span>
-                {detail.grn_filename}
-              </span>
-            )}
-          </div>
+        <div className="run-top__right">
           <button
             type="button"
-            className="btn btn--primary btn--sm"
+            className="run-export"
             disabled={exportDisabled}
             title={exportTitle}
             onClick={onExport}
           >
-            <DownloadIcon size={15} />
-            {exporting ? "Exporting…" : "Export CSV"}
+            {exporting ? "Exporting…" : report && (!report.pair_check.valid || report.summary.needs_review > 0) ? "Export draft CSV" : "Export CSV"}
           </button>
         </div>
         {exportError && (
@@ -280,15 +277,14 @@ export function RunView({
         )}
       </div>
 
-      <RunTracker detail={detail} />
+      {!completed && <RunTracker detail={detail} />}
 
       {completed && report && (
         <>
-          <PairCheckBanner detail={detail} />
-          <RunMetaStrip detail={detail} health={health} />
-
           <div className="workspace">
-            <ResultsTable report={report} selectedRowId={selectedRow?.id ?? null} onSelect={onSelectRow} />
+            <ResultsTable report={report} selectedRowId={selectedRow?.id ?? null} onSelect={(row) => { onSelectRow(row); setInspectorOpen(true); }} />
+            <div className={`inspector-shell ${inspectorOpen ? "inspector-shell--open" : ""}`}>
+            <button className="inspector-close" type="button" onClick={() => setInspectorOpen(false)}>Close inspector</button>
             <EvidencePanel
               detail={detail}
               row={selectedRow}
@@ -298,9 +294,15 @@ export function RunView({
               onReview={onReview}
               onClearReviewFeedback={onClearReviewFeedback}
             />
+            </div>
           </div>
 
-          <AuditTrail detail={detail} />
+          <details className="technical-details"><summary>Technical details</summary>
+            <PairCheckBanner detail={detail} />
+            <RunMetaStrip detail={detail} health={health} />
+            <RunTracker detail={detail} />
+            <AuditTrail detail={detail} />
+          </details>
         </>
       )}
     </div>

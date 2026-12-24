@@ -184,6 +184,12 @@ class StatusPhrase(BaseModel):
     detail: str | None = None
 
 
+class ManualQuantity(BaseModel):
+    quantity: float = Field(ge=0, allow_inf_nan=False)
+    unit: str
+    reason: str = Field(min_length=1, max_length=1000)
+
+
 class RowOut(BaseModel):
     id: str
     invoice_line_id: str
@@ -213,6 +219,7 @@ class RowOut(BaseModel):
     candidate_grn_ids: list[str] = Field(default_factory=list)
     investigation_trace: list[AgentStepOut] = Field(default_factory=list)
     is_absence: bool = False
+    manual_quantity: ManualQuantity | None = None
 
 
 class UnmatchedGRNRow(BaseModel):
@@ -343,3 +350,4 @@ class ReviewRequest(BaseModel):
     action: ReviewAction
     grn_line_id: str | None = None
     pack_fact_id: str | None = None
+    manual_quantity: ManualQuantity | None = None

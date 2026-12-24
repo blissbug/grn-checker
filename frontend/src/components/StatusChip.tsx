@@ -1,5 +1,4 @@
 import type { Status } from "../types";
-import { StatusIcon } from "./Icons";
 
 const STATUS_SLUG: Record<Status, string> = {
   Matched: "matched",
@@ -16,7 +15,6 @@ export function statusSlug(status: Status): string {
 export function StatusChip({
   status,
   detail,
-  size = "md",
 }: {
   status: Status;
   detail?: string | null;
@@ -24,12 +22,8 @@ export function StatusChip({
 }) {
   const slug = STATUS_SLUG[status];
   return (
-    <span
-      className={`status-chip status-chip--${slug} ${size === "sm" ? "status-chip--sm" : ""}`}
-      title={detail ?? undefined}
-    >
-      <StatusIcon status={status} size={size === "sm" ? 12 : 14} />
-      <span>{status}</span>
+    <span className={`status-chip status-chip--${slug}`} title={detail ?? undefined}>
+      {status}
     </span>
   );
 }

@@ -11,11 +11,13 @@ from .config import Settings
 from .pipeline.runner import PipelineError, PipelineResult, run_pipeline
 from .reconcile import build_row, finalize_row, make_evidence_lookup, refresh_report
 from .schemas import (
+    ConversionOut,
     ReviewRequest,
     RunDetailOut,
     SamplePairOut,
 )
 from .storage import Storage, utc_now
+from .units import canonical_unit
 
 
 class ReviewError(Exception):
@@ -214,8 +216,11 @@ class RunService:
                 "decision_state": row.decision_state,
                 "pairing_source": row.source,
                 "difference": row.difference,
+                "manual_quantity": row.manual_quantity.model_dump() if row.manual_quantity else None,
             }
 
+            if request.action != "edit" and request.manual_quantity is not None:
+                raise ReviewError("Manual quantities can only be supplied with Edit.", 422)
             if request.action == "confirm":
                 if not row.can_confirm or row.decision_state != "pending" or row.grn_line is None:
                     raise ReviewError(
@@ -229,18 +234,29 @@ class RunService:
                 new_row.decision_state = "rejected"
                 finalize_row(new_row)
             else:  # edit
-                target_id = request.grn_line_id or row.grn_line_id
-                if not target_id:
+                manual = request.manual_quantity
+                target_id = request.grn_line_id if manual else (request.grn_line_id or row.grn_line_id)
+                if manual:
+                    manual.reason = manual.reason.strip()
+                    if not manual.reason:
+                        raise ReviewError("A reason is required for a manual quantity.", 422)
+                    expected_unit = (
+                        next((line.unit for line in report.grn_lines if line.id == target_id), None)
+                        if target_id else row.invoice_line.unit
+                    )
+                    if not canonical_unit(expected_unit) or canonical_unit(manual.unit) != canonical_unit(expected_unit):
+                        raise ReviewError("Manual quantity must use the selected GRN unit, or the invoice unit when no GRN line is selected.", 422)
+                if not target_id and not manual:
                     raise ReviewError("Edit requires a GRN line to pair with this invoice line.", 422)
                 target = next((line for line in report.grn_lines if line.id == target_id), None)
-                if target is None:
+                if target_id and target is None:
                     raise ReviewError(f"GRN line '{target_id}' does not exist in this run.", 422)
                 for other in report.rows:
                     if other.id == row.id:
                         continue
                     if other.decision_state == "rejected":
                         continue
-                    if other.grn_line_id == target_id:
+                    if target_id and other.grn_line_id == target_id:
                         raise ReviewError(
                             f"GRN line {target.index} is already paired with or proposed for invoice line "
                             f"{other.invoice_line.index}. Reject or edit that row first.",
@@ -256,19 +272,40 @@ class RunService:
                     source="reviewer",
                     requires_confirmation=False,
                     selected_fact_id=request.pack_fact_id,
-                    rationale=f"Reviewer selected GRN line {target.index}"
-                    + (f" with catalogue pack fact {request.pack_fact_id}." if request.pack_fact_id else "."),
+                    rationale=(
+                        f"Reviewer selected GRN line {target.index}"
+                        + (f" with catalogue pack fact {request.pack_fact_id}." if request.pack_fact_id else ".")
+                        if target else "Reviewer recorded a manual receipt without a GRN line."
+                    ),
                     confidence=None,
-                    candidates=list(dict.fromkeys([*row.candidate_grn_ids, target.id])),
+                    candidates=list(dict.fromkeys([*row.candidate_grn_ids, *([target.id] if target else [])])),
                     investigation_trace=row.investigation_trace,
                 )
+                if request.pack_fact_id:
+                    incompatible = next(
+                        (problem for problem in (new_row.conversion.issues if new_row.conversion else [])
+                         if problem.code in {"pack_fact_product_mismatch", "pack_fact_not_applicable", "pack_fact_unknown"}),
+                        None,
+                    )
+                    if incompatible:
+                        raise ReviewError(f"Pack fact: {incompatible.message}", 422)
+                if manual:
+                    new_row.manual_quantity = manual
+                    if target is None:
+                        new_row.source = "reviewer"
+                        new_row.issues = list(row.invoice_line.issues)
+                        new_row.conversion = ConversionOut(
+                            kind="same_unit", invoice_factor_to_base=1, grn_factor_to_base=1,
+                            base_label=row.invoice_line.unit, description="Manual quantity in invoice unit",
+                        )
+                    else:
+                        new_row.issues = [problem for problem in new_row.issues if problem.code != "grn_quantity_missing"]
                 new_row.decision_state = "edited"
                 finalize_row(new_row)
                 # Any deterministic line/conversion issues from build_row leave the row in Needs review.
 
             report.rows[row_index] = new_row
             refresh_report(report)
-            self.storage.update_report(run_id, report)
             after = {
                 "status": new_row.status,
                 "grn_line_id": new_row.grn_line_id,
@@ -277,6 +314,7 @@ class RunService:
                 "pairing_source": new_row.source,
                 "difference": new_row.difference,
                 "issues": [problem.model_dump(mode="json") for problem in new_row.issues],
+                "manual_quantity": new_row.manual_quantity.model_dump() if new_row.manual_quantity else None,
             }
             payload = {
                 "request": request.model_dump(exclude_none=True),
@@ -284,7 +322,7 @@ class RunService:
                 "after": after,
                 "reviewed_at": utc_now(),
             }
-            self.storage.add_review_event(run_id, row_id, request.action, payload)
+            self.storage.update_report_with_review(run_id, report, row_id, request.action, payload)
             refreshed = self.storage.get_run(run_id)
             assert refreshed is not None
             return refreshed

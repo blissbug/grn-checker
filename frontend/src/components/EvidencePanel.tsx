@@ -3,10 +3,8 @@ import {
   computedRow,
   decisionLabel,
   formatNumber,
-  formatPercent,
   formatQty,
   formatSignedDifference,
-  sourceLabel,
   visibleGrnLine,
 } from "../format";
 import type {
@@ -21,7 +19,6 @@ import {
   AlertIcon,
   CheckIcon,
   ChevronDownIcon,
-  CloseIcon,
   FileTextIcon,
   MinusIcon,
   SparkIcon,
@@ -34,7 +31,7 @@ interface Props {
   reviewBusy: boolean;
   reviewError: string | null;
   reviewNotice: string | null;
-  onReview: (rowId: string, payload: ReviewRequest) => void;
+  onReview: (rowId: string, payload: ReviewRequest) => Promise<boolean>;
   onClearReviewFeedback: () => void;
 }
 
@@ -137,7 +134,6 @@ function DocumentColumn({
         <div className="doc-pane__empty">No cited page excerpt for this line.</div>
       )}
       {pages.map(([page, items]) => {
-        const pageText = doc?.pages[page - 1] ?? "";
         const quotes = items.map((item) => item.quote);
         const labels = items.map((item) => item.label).filter(Boolean);
         return (
@@ -148,15 +144,9 @@ function DocumentColumn({
                 {[...new Set(labels)].join(" · ")}
               </span>
             </div>
-            {pageText ? (
-              <pre className="page-text" tabIndex={0} aria-label={`${title}, page ${page} text`}>
-                <HighlightedText text={pageText} quotes={quotes} />
-              </pre>
-            ) : (
-              <div className="doc-excerpt__quote">
-                <mark className="evidence-mark">{quotes.join(" · ")}</mark>
-              </div>
-            )}
+            <div className="doc-excerpt__quote">
+              <HighlightedText text={quotes.join("\n")} quotes={quotes} />
+            </div>
           </div>
         );
       })}
@@ -296,20 +286,20 @@ function ReviewBox({
   reviewBusy: boolean;
   reviewError: string | null;
   reviewNotice: string | null;
-  onReview: (rowId: string, payload: ReviewRequest) => void;
+  onReview: (rowId: string, payload: ReviewRequest) => Promise<boolean>;
   onClearFeedback: () => void;
 }) {
   if (!pairValid) {
     return (
-      <div className="review-box review-box--locked">
-        <div className="review-box__title">
-          <AlertIcon size={15} />
-          Row-level review is locked
+      <div className="review-locked" role="note">
+        <AlertIcon size={16} />
+        <div>
+          <strong>Row-level review is locked</strong>
+          <p>
+            This document pair failed reference validation, so row decisions are disabled. Start a
+            new run with matching documents.
+          </p>
         </div>
-        <p className="small">
-          This document pair failed reference validation, so row decisions are disabled. Start a new
-          run with matching documents.
-        </p>
       </div>
     );
   }
@@ -318,44 +308,24 @@ function ReviewBox({
 
   return (
     <div className="review-box">
-      <div className="review-box__head">
-        <div className="review-box__title">Reviewer decision</div>
-        <span className="review-box__state">{decisionLabel(row.decision_state)}</span>
-      </div>
-      {row.status === "Needs review" && (
-        <p className="review-box__hint">
-          {row.can_confirm
-            ? "The agent proposed a match and conversion. Confirm applies it; Edit or Reject overrides it."
-            : "This row needs a human decision. Choose a GRN pairing with Edit or reject the row."}
-        </p>
-      )}
-      {computedRow(row) && (
-        <p className="review-box__hint">
-          Computed automatically. Confirm is reserved for pending proposals; Edit or Reject overrides
-          this result.
-        </p>
-      )}
       <div className="review-actions">
+        {confirmAvailable && (
+          <button
+            type="button"
+            className="action-btn action-btn--approve"
+            disabled={reviewBusy}
+            title="Confirm the proposed match and cited conversion"
+            onClick={() => {
+              onClearFeedback();
+              void onReview(row.id, { action: "confirm" });
+            }}
+          >
+            Approve proposed match
+          </button>
+        )}
         <button
           type="button"
-          className="btn btn--primary btn--sm"
-          disabled={!confirmAvailable || reviewBusy}
-          title={
-            confirmAvailable
-              ? "Confirm the proposed match and cited conversion"
-              : "Confirm is only available for a pending, valid proposal"
-          }
-          onClick={() => {
-            onClearFeedback();
-            onReview(row.id, { action: "confirm" });
-          }}
-        >
-          <CheckIcon size={15} />
-          Confirm
-        </button>
-        <button
-          type="button"
-          className="btn btn--secondary btn--sm"
+          className="action-btn action-btn--review"
           aria-expanded={editing}
           disabled={reviewBusy}
           onClick={() => {
@@ -363,20 +333,18 @@ function ReviewBox({
             onToggleEdit();
           }}
         >
-          <FileTextIcon size={15} />
-          {editing ? "Close edit" : "Edit"}
+          {editing ? "Close review" : "Review / correct"}
         </button>
         <button
           type="button"
-          className="btn btn--danger-ghost btn--sm"
+          className="action-btn action-btn--reject"
           disabled={reviewBusy || row.decision_state === "rejected"}
           onClick={() => {
             onClearFeedback();
-            onReview(row.id, { action: "reject" });
+            void onReview(row.id, { action: "reject" });
           }}
         >
-          <CloseIcon size={15} />
-          Reject
+          {row.pairing_state === "proposed" ? "Reject proposed match" : "Reject pairing"}
         </button>
       </div>
 
@@ -400,6 +368,7 @@ function EditForm({
   row,
   detail,
   reviewBusy,
+  reviewError,
   onReview,
   onClearFeedback,
   onDone,
@@ -407,18 +376,25 @@ function EditForm({
   row: RowOut;
   detail: RunDetail;
   reviewBusy: boolean;
-  onReview: (rowId: string, payload: ReviewRequest) => void;
+  reviewError: string | null;
+  onReview: (rowId: string, payload: ReviewRequest) => Promise<boolean>;
   onClearFeedback: () => void;
   onDone: () => void;
 }) {
   const report = detail.report;
   const [targetGrnId, setTargetGrnId] = useState<string>(row.grn_line_id ?? "");
   const [packFactId, setPackFactId] = useState<string>(row.pack_fact_id ?? "");
+  const [manualEnabled, setManualEnabled] = useState(false);
+  const [manualValue, setManualValue] = useState("");
+  const [manualReason, setManualReason] = useState("");
 
   useEffect(() => {
     setTargetGrnId(row.grn_line_id ?? "");
     setPackFactId(row.pack_fact_id ?? "");
-  }, [row.id, row.grn_line_id, row.pack_fact_id]);
+    setManualEnabled(Boolean(row.manual_quantity));
+    setManualValue(row.manual_quantity ? String(row.manual_quantity.quantity) : "");
+    setManualReason(row.manual_quantity?.reason ?? "");
+  }, [row.id, row.grn_line_id, row.pack_fact_id, row.manual_quantity]);
 
   if (!report) return null;
 
@@ -428,16 +404,28 @@ function EditForm({
     if (other.decision_state === "rejected") continue;
     if (other.grn_line_id) claimedBy.set(other.grn_line_id, other.invoice_line.index);
   }
+  const normalizeName = (value: string | null | undefined) => (value ?? "").normalize("NFKC").toLowerCase()
+    .replaceAll("&", " and ").replace(/[^a-z0-9]+/g, " ")
+    .replace(/([a-z])([0-9])/g, "$1 $2").replace(/([0-9])([a-z])/g, "$1 $2").trim().replace(/\s+/g, " ");
+  const normalizeId = (value: string | null | undefined) => (value ?? "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const selectedLine = report.grn_lines.find((line) => line.id === targetGrnId);
+  const relevantFacts = report.catalogue_pack_facts.filter((fact) =>
+    [row.invoice_line, selectedLine].some((line) => line && (
+      (normalizeName(fact.product_name) && normalizeName(fact.product_name) === normalizeName(line.product_name)) ||
+      (normalizeId(fact.sku) && normalizeId(fact.sku) === normalizeId(line.sku))
+    )));
 
-  function submit() {
-    if (!targetGrnId) return;
+  async function submit() {
+    const manualUnit = report?.grn_lines.find((line) => line.id === targetGrnId)?.unit ?? row.invoice_line.unit;
+    if ((!targetGrnId && !manualEnabled) || (manualEnabled && (!manualUnit || !manualValue.trim() || !manualReason.trim() || !Number.isFinite(Number(manualValue)) || Number(manualValue) < 0))) return;
     onClearFeedback();
-    onReview(row.id, {
+    const saved = await onReview(row.id, {
       action: "edit",
-      grn_line_id: targetGrnId,
+      grn_line_id: targetGrnId || null,
       pack_fact_id: packFactId || null,
+      manual_quantity: manualEnabled ? { quantity: Number(manualValue), unit: manualUnit!, reason: manualReason.trim() } : null,
     });
-    onDone();
+    if (saved) onDone();
   }
 
   return (
@@ -451,7 +439,7 @@ function EditForm({
             id={`edit-grn-${row.id}`}
             className="select"
             value={targetGrnId}
-            onChange={(event) => setTargetGrnId(event.target.value)}
+            onChange={(event) => { setTargetGrnId(event.target.value); setPackFactId(""); }}
             disabled={reviewBusy}
           >
             <option value="">Select a GRN line…</option>
@@ -483,7 +471,7 @@ function EditForm({
             disabled={reviewBusy}
           >
             <option value="">No catalogue pack fact (document evidence only)</option>
-            {report.catalogue_pack_facts.map((fact) => (
+            {relevantFacts.map((fact) => (
               <option key={fact.id} value={fact.id}>
                 1 {fact.pack_unit} = {formatNumber(fact.pack_size)} {fact.base_unit} ·{" "}
                 {fact.product_name}
@@ -492,19 +480,36 @@ function EditForm({
           </select>
           <ChevronDownIcon size={16} className="select-wrap__icon" />
         </div>
+        {reviewError?.startsWith("Pack fact") && <p className="inline-error" role="alert">{reviewError}</p>}
         <p className="field-hint">
           Pack facts are never inferred. Only catalogue {report.catalogue_version ?? "facts"} or an
           explicit line statement can justify a conversion.
         </p>
       </div>
+      <div className="field">
+        <label>
+          <input type="checkbox" checked={manualEnabled} onChange={(event) => setManualEnabled(event.target.checked)} disabled={reviewBusy} />
+          {" "}Use manual received quantity
+        </label>
+        <p className="field-hint">This replaces the quantity used for reconciliation, including any accepted quantity, but does not change the printed values. Leave the GRN line unselected if the item was not on the receipt. A reason is required and saved in the review log.</p>
+        {manualEnabled && (
+          <>
+            <p className="field-hint">Extracted: {formatQty(selectedLine?.effective_quantity ?? null, selectedLine?.unit ?? row.invoice_line.unit)} · Final: {manualValue || "—"} {selectedLine?.unit ?? row.invoice_line.unit}</p>
+            <label className="field-label" htmlFor={`manual-qty-${row.id}`}>Manual quantity ({report.grn_lines.find((line) => line.id === targetGrnId)?.unit ?? row.invoice_line.unit ?? "unit unavailable"})</label>
+            <input id={`manual-qty-${row.id}`} className="input" type="number" min="0" step="any" value={manualValue} onChange={(event) => setManualValue(event.target.value)} disabled={reviewBusy} />
+            <label className="field-label" htmlFor={`manual-reason-${row.id}`}>Reason</label>
+            <input id={`manual-reason-${row.id}`} className="input" type="text" maxLength={1000} value={manualReason} onChange={(event) => setManualReason(event.target.value)} disabled={reviewBusy} />
+          </>
+        )}
+      </div>
       <div className="edit-form__actions">
         <button
           type="button"
           className="btn btn--primary btn--sm"
-          disabled={!targetGrnId || reviewBusy}
-          onClick={submit}
+          disabled={reviewBusy || (!targetGrnId && !manualEnabled) || (manualEnabled && (!manualValue.trim() || !manualReason.trim() || !Number.isFinite(Number(manualValue)) || Number(manualValue) < 0))}
+          onClick={() => void submit()}
         >
-          {reviewBusy ? "Applying…" : "Apply edit"}
+          {reviewBusy ? "Saving…" : "Save correction"}
         </button>
         <button
           type="button"
@@ -521,15 +526,14 @@ function EditForm({
 
 function EmptyPanel() {
   return (
-    <aside className="evidence-panel card" aria-label="Evidence panel">
-      <div className="card__body evidence-empty">
-        <div className="evidence-empty__icon">
+    <aside className="evidence-panel evidence-panel--empty" aria-label="Evidence panel">
+      <div className="evidence-empty">
+        <div className="evidence-empty__icon" aria-hidden="true">
           <FileTextIcon size={24} />
         </div>
-        <h2 className="section-title">Evidence &amp; review</h2>
+        <h2 className="section-title">Select a line</h2>
         <p className="section-subtitle">
-          Select an invoice line in the report to see its page excerpts, conversion evidence, issues
-          and reviewer actions.
+          Choose an invoice line to see its quantities, evidence excerpts and review actions.
         </p>
       </div>
     </aside>
@@ -564,213 +568,246 @@ export function EvidencePanel({
   const grnLine = visibleGrnLine(row);
   const issues = mergeIssues(row.issues, row.review_reasons);
   const computed = computedRow(row);
+  const diffKnown = computed && row.difference != null;
   const pairValid = detail.report.pair_check.valid;
   const evidence = row.evidence;
 
+  const receivedValue = row.manual_quantity
+    ? formatQty(row.manual_quantity.quantity, row.manual_quantity.unit)
+    : grnLine
+      ? formatQty(grnLine.effective_quantity, grnLine.unit)
+      : "—";
+
+  const receivedNotes: string[] = [];
+  if (grnLine) {
+    if (row.manual_quantity) {
+      receivedNotes.push(`extracted ${formatQty(grnLine.effective_quantity, grnLine.unit)}`);
+    }
+    if (grnLine.accepted_quantity != null || grnLine.rejected_quantity != null) {
+      const parts = [`received ${formatQty(grnLine.quantity, grnLine.unit)}`];
+      if (grnLine.accepted_quantity != null) {
+        parts.push(`accepted ${formatNumber(grnLine.accepted_quantity)}`);
+      }
+      if (grnLine.rejected_quantity != null) {
+        parts.push(`rejected ${formatNumber(grnLine.rejected_quantity)}`);
+      }
+      receivedNotes.push(parts.join(" · "));
+    }
+  } else if (row.manual_quantity) {
+    receivedNotes.push("manual receipt; no GRN line");
+  }
+
+  const diffTone = diffKnown
+    ? row.difference! < 0
+      ? "inspector-diff--short"
+      : row.difference! > 0
+        ? "inspector-diff--over"
+        : ""
+    : "";
+
   return (
-    <aside className="evidence-panel card" aria-label="Evidence panel">
-      <div className="evidence-panel__sticky">
+    <aside className="evidence-panel" aria-label="Evidence panel">
+      <div className="evidence-panel__body">
         <div className="evidence-head">
-          <div className="evidence-head__top">
-            <span className="eyebrow">Invoice line {row.invoice_line.index}</span>
+          <div className="inspector-top">
             <StatusChip status={row.status} />
+            {diffKnown && (
+              <span className={`inspector-diff ${diffTone}`}>
+                {formatSignedDifference(row.difference!, row.base_label)}
+              </span>
+            )}
           </div>
           <h2 className="evidence-head__title">
             {row.invoice_line.product_name ?? "Unnamed invoice line"}
           </h2>
-          <div className="evidence-head__meta mono">
-            {row.invoice_line.sku ? <span>SKU {row.invoice_line.sku}</span> : <span>No SKU printed</span>}
-            <span>·</span>
-            <span>{sourceLabel(row.source)}</span>
-            {row.confidence != null && (
-              <>
-                <span>·</span>
-                <span>model confidence {formatPercent(row.confidence)}</span>
-              </>
-            )}
-          </div>
           <p className="evidence-head__phrase">{row.status_phrase.detail}</p>
+          {row.manual_quantity && (
+            <p className="inspector-manual">
+              <strong>Manual quantity:</strong>{" "}
+              {formatQty(row.manual_quantity.quantity, row.manual_quantity.unit)} —{" "}
+              {row.manual_quantity.reason}
+            </p>
+          )}
         </div>
-      </div>
 
-      <div className="evidence-panel__body">
-        <ReviewBox
-          row={row}
-          pairValid={pairValid}
-          editing={editing}
-          onToggleEdit={() => setEditing((value) => !value)}
-          reviewBusy={reviewBusy}
-          reviewError={reviewError}
-          reviewNotice={reviewNotice}
-          onReview={onReview}
-          onClearFeedback={onClearReviewFeedback}
-        />
-        {pairValid && editing && (
-          <div className="evidence-edit">
-            <EditForm
-              row={row}
-              detail={detail}
-              reviewBusy={reviewBusy}
-              onReview={onReview}
-              onClearFeedback={onClearReviewFeedback}
-              onDone={() => setEditing(false)}
-            />
-          </div>
-        )}
-
-        {/* Quantity breakdown */}
-        <section className="evidence-section" aria-labelledby="quantity-heading">
-          <h3 id="quantity-heading" className="subheading">
-            Quantity calculation
-          </h3>
-          <div className="qty-grid">
-            <div className="qty-card">
-              <div className="qty-card__label">Invoiced</div>
-              <div className="qty-card__value mono">
-                {formatQty(row.invoice_line.quantity, row.invoice_line.unit)}
-              </div>
-              {row.invoiced_base != null && (
-                <div className="qty-card__sub mono">
-                  = {formatNumber(row.invoiced_base)} {row.base_label ?? "base"}
-                </div>
-              )}
-            </div>
-            <div className="qty-card">
-              <div
-                className="qty-card__label"
-                title={grnLine ? `GRN line ${grnLine.index}` : undefined}
-              >
-                {grnLine ? `GRN received #${grnLine.index}` : "GRN received"}
-              </div>
-              {grnLine ? (
-                <>
-                  <div className="qty-card__value mono">
-                    {formatQty(grnLine.effective_quantity, grnLine.unit)}
-                  </div>
-                  {row.received_base != null && (
-                    <div className="qty-card__sub mono">
-                      = {formatNumber(row.received_base)} {row.base_label ?? "base"}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="qty-card__value qty-card__value--muted">Not paired</div>
-              )}
-            </div>
-            <div className={`qty-card qty-card--result ${computed ? (row.status === "Short" ? "qty-card--short" : row.status === "Over-received" ? "qty-card--over" : "qty-card--ok") : "qty-card--review"}`}>
-              <div className="qty-card__label">
-                {computed && row.difference != null && row.difference < 0
-                  ? "Shortage"
-                  : computed && row.difference != null && row.difference > 0
-                    ? "Over-received by"
-                    : "Difference"}
-              </div>
-              {computed && row.difference != null ? (
-                <div className="qty-card__value mono">
-                  {formatSignedDifference(row.difference, row.base_label)}
-                </div>
-              ) : (
-                <div className="qty-card__value qty-card__value--muted">No difference yet</div>
-              )}
-              {!computed && <div className="qty-card__sub">Resolve the review item first</div>}
+        <div className="qty-pair">
+          <div className="qty-tile qty-tile--invoice">
+            <div className="qty-tile__label">Invoiced</div>
+            <div className="qty-tile__value">
+              {formatQty(row.invoice_line.quantity, row.invoice_line.unit)}
             </div>
           </div>
-          {grnLine && (grnLine.accepted_quantity != null || grnLine.rejected_quantity != null) && (
-            <p className="fine-print">
-              GRN breakdown for line #{grnLine.index}: received{" "}
-              {formatQty(grnLine.quantity, grnLine.unit)}
-              {grnLine.accepted_quantity != null &&
-                ` · accepted ${formatNumber(grnLine.accepted_quantity)}`}
-              {grnLine.rejected_quantity != null &&
-                ` · rejected ${formatNumber(grnLine.rejected_quantity)}`}.
-              Reconciliation uses the accepted quantity when present, otherwise the received quantity.
-            </p>
-          )}
-          {grnLine?.quantity_source === "source_quote" && (
-            <p className="fine-print">
-              GRN quantities were parsed deterministically from the complete quoted row.
-              {(grnLine.quote_corrections?.length ?? 0) > 0 && (
-                <>
-                  {" "}
-                  Model values corrected:{" "}
-                  {grnLine.quote_corrections
-                    ?.map((correction) => {
-                      const labels = {
-                        quantity: "received",
-                        accepted_quantity: "accepted",
-                        rejected_quantity: "rejected",
-                      } as const;
-                      const before = correction.model_value == null ? "blank" : formatNumber(correction.model_value);
-                      const after = correction.quote_value == null ? "blank" : formatNumber(correction.quote_value);
-                      return `${labels[correction.field]}: ${before} → ${after}`;
-                    })
-                    .join(" · ")}
-                </>
-              )}
-            </p>
-          )}
-        </section>
-
-        {/* Conversion */}
-        <section className="evidence-section" aria-labelledby="conversion-heading">
-          <h3 id="conversion-heading" className="subheading">
-            Unit conversion
-          </h3>
-          <ConversionView row={row} />
-        </section>
-
-        {/* Evidence excerpts */}
-        <section className="evidence-section" aria-labelledby="excerpts-heading">
-          <h3 id="excerpts-heading" className="subheading">
-            Source evidence
-          </h3>
-          <div className="doc-panes">
-            <DocumentColumn
-              role="invoice"
-              doc={invoiceDoc}
-              evidence={evidence}
-            />
-            <DocumentColumn role="grn" doc={grnDoc} evidence={evidence.filter((item) => item.role !== "catalogue" && item.source_type !== "catalogue")} />
-          </div>
-          <CatalogueEvidence evidence={evidence} />
-          {evidence.length === 0 && (
-            <p className="muted small">No cited evidence is attached to this row.</p>
-          )}
-        </section>
-
-        {/* Issues & rationale */}
-        {(issues.length > 0 || row.rationale) && (
-          <section className="evidence-section" aria-labelledby="issues-heading">
-            <h3 id="issues-heading" className="subheading">
-              Why this result
-            </h3>
-            {issues.length > 0 && (
-              <ul className="issue-list">
-                {issues.map((issue) => (
-                  <li key={issue.code}>
-                    <AlertIcon size={14} />
-                    <span>{issue.message}</span>
-                  </li>
-                ))}
-              </ul>
+          <div className="qty-tile qty-tile--received">
+            <div className="qty-tile__label">
+              {grnLine ? `Received · GRN #${grnLine.index}` : "Received"}
+            </div>
+            <div className="qty-tile__value">{receivedValue}</div>
+            {receivedNotes.length > 0 && (
+              <div className="qty-tile__note">{receivedNotes.join(" · ")}</div>
             )}
-            {row.rationale && <p className="rationale">{row.rationale}</p>}
-            <div className="decision-meta">
-              <span>Decision: {decisionLabel(row.decision_state)}</span>
-              <span>Pairing: {row.pairing_state}</span>
-              {row.pack_fact_id && <span className="mono">Fact: {row.pack_fact_id}</span>}
-            </div>
-          </section>
-        )}
-
-        <AgentTrace row={row} />
-
-        {row.decision_state === "rejected" && (
-          <div className="inline-notice inline-notice--muted">
-            <MinusIcon size={15} />
-            Rejected by reviewer. The row stays in Needs review with no numeric difference.
           </div>
-        )}
+        </div>
+
+        <div className="review-group">
+          <ReviewBox
+            row={row}
+            pairValid={pairValid}
+            editing={editing}
+            onToggleEdit={() => setEditing((value) => !value)}
+            reviewBusy={reviewBusy}
+            reviewError={reviewError}
+            reviewNotice={reviewNotice}
+            onReview={onReview}
+            onClearFeedback={onClearReviewFeedback}
+          />
+          {pairValid && editing && (
+            <div className="evidence-edit">
+              <EditForm
+                row={row}
+                detail={detail}
+                reviewBusy={reviewBusy}
+                reviewError={reviewError}
+                onReview={onReview}
+                onClearFeedback={onClearReviewFeedback}
+                onDone={() => setEditing(false)}
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="inspector-details">
+          <details className="inspector-section">
+            <summary>GRN breakdown</summary>
+            <div className="inspector-section__body">
+              {row.grn_line ? (
+                <p>
+                  <strong>GRN line #{row.grn_line.index}:</strong>{" "}
+                  {row.grn_line.product_name ?? "Unnamed GRN line"}{" "}
+                  <span className="muted">({row.pairing_state})</span>
+                </p>
+              ) : (
+                <p>
+                  {row.manual_quantity
+                    ? "Manual receipt; no GRN line paired."
+                    : "No GRN line paired with this invoice line."}
+                </p>
+              )}
+              {grnLine && (grnLine.accepted_quantity != null || grnLine.rejected_quantity != null) && (
+                <p>
+                  GRN line #{grnLine.index}: received {formatQty(grnLine.quantity, grnLine.unit)}
+                  {grnLine.accepted_quantity != null &&
+                    ` · accepted ${formatNumber(grnLine.accepted_quantity)}`}
+                  {grnLine.rejected_quantity != null &&
+                    ` · rejected ${formatNumber(grnLine.rejected_quantity)}`}.
+                  Reconciliation uses the accepted quantity when present, otherwise the received
+                  quantity.
+                </p>
+              )}
+              {row.manual_quantity && grnLine && (
+                <p>
+                  Extracted quantity was{" "}
+                  {formatQty(grnLine.effective_quantity, grnLine.unit)}; final manual quantity is{" "}
+                  {formatQty(row.manual_quantity.quantity, row.manual_quantity.unit)}.
+                </p>
+              )}
+              {grnLine?.quantity_source === "source_quote" && (
+                <p>
+                  GRN quantities were parsed deterministically from the complete quoted row.
+                  {(grnLine.quote_corrections?.length ?? 0) > 0 && (
+                    <>
+                      {" "}
+                      Model values corrected:{" "}
+                      {grnLine.quote_corrections
+                        ?.map((correction) => {
+                          const labels = {
+                            quantity: "received",
+                            accepted_quantity: "accepted",
+                            rejected_quantity: "rejected",
+                          } as const;
+                          const before =
+                            correction.model_value == null
+                              ? "blank"
+                              : formatNumber(correction.model_value);
+                          const after =
+                            correction.quote_value == null
+                              ? "blank"
+                              : formatNumber(correction.quote_value);
+                          return `${labels[correction.field]}: ${before} → ${after}`;
+                        })
+                        .join(" · ")}
+                    </>
+                  )}
+                </p>
+              )}
+              {row.invoiced_base != null && (
+                <p className="muted">
+                  Invoiced in base units: {formatNumber(row.invoiced_base)}{" "}
+                  {row.base_label ?? "base"}
+                </p>
+              )}
+            </div>
+          </details>
+
+          <details className="inspector-section">
+            <summary>Source excerpts</summary>
+            <div className="inspector-section__body">
+              <div className="doc-panes">
+                <DocumentColumn role="invoice" doc={invoiceDoc} evidence={evidence} />
+                <DocumentColumn
+                  role="grn"
+                  doc={grnDoc}
+                  evidence={evidence.filter(
+                    (item) => item.role !== "catalogue" && item.source_type !== "catalogue",
+                  )}
+                />
+              </div>
+              <CatalogueEvidence evidence={evidence} />
+              {evidence.length === 0 && (
+                <p className="muted">No cited evidence is attached to this row.</p>
+              )}
+            </div>
+          </details>
+
+          <details className="inspector-section">
+            <summary>Conversion details</summary>
+            <div className="inspector-section__body">
+              <ConversionView row={row} />
+            </div>
+          </details>
+
+          {(issues.length > 0 || row.rationale) && (
+            <details className="inspector-section">
+              <summary>Reasoning and decision details</summary>
+              <div className="inspector-section__body">
+                {issues.length > 0 && (
+                  <ul className="issue-list">
+                    {issues.map((issue) => (
+                      <li key={issue.code}>
+                        <AlertIcon size={14} />
+                        <span>{issue.message}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {row.rationale && <p className="rationale">{row.rationale}</p>}
+                <div className="decision-meta">
+                  <span>Decision: {decisionLabel(row.decision_state)}</span>
+                  <span>Pairing: {row.pairing_state}</span>
+                  {row.pack_fact_id && <span>Fact: {row.pack_fact_id}</span>}
+                </div>
+              </div>
+            </details>
+          )}
+
+          <AgentTrace row={row} />
+
+          {row.decision_state === "rejected" && (
+            <div className="inline-notice inline-notice--muted">
+              <MinusIcon size={15} />
+              Rejected by reviewer. The row stays in Needs review with no numeric difference.
+            </div>
+          )}
+        </div>
       </div>
     </aside>
   );

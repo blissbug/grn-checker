@@ -17,8 +17,9 @@ import {
   HistoryIcon,
   RefreshIcon,
 } from "./components/Icons";
-import { RunHistory } from "./components/RunHistory";
+import { HistoryPage } from "./components/HistoryPage";
 import { RunView } from "./components/RunView";
+import { LandingPage } from "./components/LandingPage";
 import { UploadPanel } from "./components/UploadPanel";
 import type { Health, ReviewRequest, RowOut, RunDetail, RunSummary, SamplePair } from "./types";
 
@@ -27,14 +28,28 @@ function errorMessage(error: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
-function runIdFromHash(): string | null {
+type AppView = "landing" | "checker" | "history";
+
+type HashTarget =
+  | { kind: "run"; id: string }
+  | { kind: "checker" }
+  | { kind: "history" }
+  | { kind: "landing" };
+
+function hashTarget(): HashTarget {
+  if (window.location.hash === "#checker") return { kind: "checker" };
+  if (window.location.hash === "#history") return { kind: "history" };
   const match = /^#run-(.+)$/.exec(window.location.hash);
-  if (!match) return null;
+  if (!match) return { kind: "landing" };
   try {
-    return decodeURIComponent(match[1]);
+    return { kind: "run", id: decodeURIComponent(match[1]) };
   } catch {
-    return null;
+    return { kind: "landing" };
   }
+}
+
+function routeUrl(hash: "" | "#checker" | "#history" | `#run-${string}`): string {
+  return `${window.location.pathname}${window.location.search}${hash}`;
 }
 
 export default function App() {
@@ -52,6 +67,10 @@ export default function App() {
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
+  const [view, setView] = useState<AppView>(() => {
+    const target = hashTarget();
+    return target.kind === "checker" || target.kind === "history" ? target.kind : "landing";
+  });
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [reviewNotice, setReviewNotice] = useState<string | null>(null);
@@ -59,14 +78,16 @@ export default function App() {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const refreshRuns = useCallback(async () => {
+    setRunsLoading(true);
     try {
-      setRuns(await listRuns());
+      setRuns(await listRuns(200));
     } catch {
       // Run history refresh is non-critical; keep the last known list.
+    } finally {
+      setRunsLoading(false);
     }
   }, []);
 
@@ -75,7 +96,7 @@ export default function App() {
     const [healthResult, samplesResult, runsResult] = await Promise.allSettled([
       getHealth(),
       getSamples(),
-      listRuns(),
+      listRuns(200),
     ]);
     if (healthResult.status === "fulfilled") {
       setHealth(healthResult.value);
@@ -98,7 +119,7 @@ export default function App() {
     setExportError(null);
     setStartError(null);
     if (updateHash) {
-      window.history.replaceState(null, "", `#run-${encodeURIComponent(runId)}`);
+      window.history.pushState(null, "", routeUrl(`#run-${encodeURIComponent(runId)}`));
     }
     try {
       const fresh = await getRun(runId);
@@ -115,15 +136,17 @@ export default function App() {
   useEffect(() => {
     void loadBootstrap();
     const applyHash = () => {
-      const runId = runIdFromHash();
-      if (runId) {
-        void openRun(runId, false);
-      } else {
-        setDetail(null);
-        setDetailLoading(false);
-        setLoadError(null);
-        setSelectedRowId(null);
+      const target = hashTarget();
+      if (target.kind === "run") {
+        void openRun(target.id, false);
+        return;
       }
+      setDetail(null);
+      setDetailLoading(false);
+      setLoadError(null);
+      setSelectedRowId(null);
+      setStartError(null);
+      setView(target.kind === "checker" || target.kind === "history" ? target.kind : "landing");
     };
     applyHash();
     window.addEventListener("hashchange", applyHash);
@@ -179,23 +202,12 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  useEffect(() => {
-    if (!historyOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setHistoryOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [historyOpen]);
-
   const selectedRow = useMemo<RowOut | null>(() => {
     if (!detail?.report || !selectedRowId) return null;
     return detail.report.rows.find((row) => row.id === selectedRowId) ?? null;
   }, [detail, selectedRowId]);
 
-  const goNewRun = useCallback(() => {
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    setDetail(null);
+  const resetViewErrors = useCallback(() => {
     setDetailLoading(false);
     setLoadError(null);
     setSelectedRowId(null);
@@ -205,15 +217,36 @@ export default function App() {
     setExportError(null);
   }, []);
 
+  const goHome = useCallback(() => {
+    window.history.pushState(null, "", routeUrl(""));
+    setDetail(null);
+    setView("landing");
+    resetViewErrors();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [resetViewErrors]);
+
+  const openChecker = useCallback(() => {
+    window.history.pushState(null, "", routeUrl("#checker"));
+    setDetail(null);
+    setView("checker");
+    resetViewErrors();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [resetViewErrors]);
+
+  const openHistory = useCallback(() => {
+    window.history.pushState(null, "", routeUrl("#history"));
+    setDetail(null);
+    setView("history");
+    resetViewErrors();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    void refreshRuns();
+  }, [refreshRuns, resetViewErrors]);
+
   async function startCreated(created: RunDetail) {
     setSelectedRowId(null);
     setDetail(created);
-    setLoadError(null);
-    setReviewError(null);
-    setReviewNotice(null);
-    setExportError(null);
-    setStartError(null);
-    window.history.replaceState(null, "", `#run-${encodeURIComponent(created.id)}`);
+    resetViewErrors();
+    window.history.replaceState(null, "", routeUrl(`#run-${encodeURIComponent(created.id)}`));
     void refreshRuns();
   }
 
@@ -241,8 +274,8 @@ export default function App() {
     }
   }
 
-  async function handleReview(rowId: string, payload: ReviewRequest) {
-    if (!detail) return;
+  async function handleReview(rowId: string, payload: ReviewRequest): Promise<boolean> {
+    if (!detail) return false;
     setReviewBusy(true);
     setReviewError(null);
     setReviewNotice(null);
@@ -250,18 +283,30 @@ export default function App() {
       const updated = await reviewRow(detail.id, rowId, payload);
       setDetail(updated);
       void refreshRuns();
-      setReviewNotice(
+      setToast(
         payload.action === "confirm"
           ? "Confirmed — row and summary recalculated deterministically."
           : payload.action === "reject"
             ? "Rejected — the row stays Needs review with no numeric shortage."
-            : "Pairing updated — row and summary recalculated deterministically.",
+            : updated.report?.rows.find((row) => row.id === rowId)?.status === "Needs review"
+              ? "Edit saved; this row still needs review."
+              : "Edit saved — row and summary recalculated.",
       );
+      return true;
     } catch (error) {
       setReviewError(errorMessage(error));
+      return false;
     } finally {
       setReviewBusy(false);
     }
+  }
+
+  function scrollToSection(id: string) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
   }
 
   async function handleExport() {
@@ -289,8 +334,6 @@ export default function App() {
     setReviewNotice(null);
   }
 
-  const selectedSampleHint = samples.length > 0 ? `${samples.length} labelled pairs.` : null;
-
   return (
     <div className="app">
       <a className="skip-link" href="#main-content">
@@ -298,43 +341,84 @@ export default function App() {
       </a>
       <header className="app-header">
         <div className="app-header__inner">
-          <button type="button" className="brand" onClick={goNewRun} aria-label="GRN Checker — new run">
+          <button type="button" className="brand" onClick={goHome} aria-label="GRN Checker — home">
             <span className="brand__mark" aria-hidden="true">
-              <BrandIcon size={20} />
+              <BrandIcon size={36} />
             </span>
             <span className="brand__text">
               <span className="brand__name">GRN Checker</span>
-              <span className="brand__tagline">Invoice vs GRN reconciliation</span>
             </span>
           </button>
           <div className="app-header__right">
-            {health && (
-              <span
-                className="provider-pill"
-                title={`Active provider: ${health.provider} · model: ${health.model}. Cloud fallback ${
-                  health.cloud_fallback_enabled ? "enabled" : "disabled"
-                }.`}
-              >
-                <span className="provider-pill__dot" aria-hidden="true" />
-                <span className="provider-pill__label">{health.provider}</span>
-                <span className="provider-pill__model">{health.model}</span>
-              </span>
+            {detail ? (
+              <>
+                <button type="button" className="nav-link" onClick={openChecker}>
+                  New reconciliation
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm btn--history"
+                  onClick={openHistory}
+                >
+                  <HistoryIcon size={15} />
+                  History
+                  <span className="count-badge">{runs.length}</span>
+                </button>
+              </>
+            ) : view === "checker" ? (
+              <>
+                <button type="button" className="nav-link" onClick={goHome}>
+                  Home
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm btn--history"
+                  onClick={openHistory}
+                >
+                  <HistoryIcon size={15} />
+                  History
+                  <span className="count-badge">{runs.length}</span>
+                </button>
+              </>
+            ) : view === "history" ? (
+              <>
+                <button type="button" className="nav-link" onClick={goHome}>
+                  Home
+                </button>
+                <button type="button" className="btn btn--sun btn--sm" onClick={openChecker}>
+                  Open checker
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="nav-link nav-link--landing"
+                  onClick={() => scrollToSection("how")}
+                >
+                  How it works
+                </button>
+                <button
+                  type="button"
+                  className="nav-link nav-link--landing"
+                  onClick={() => scrollToSection("faq")}
+                >
+                  FAQ
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm btn--history"
+                  onClick={openHistory}
+                >
+                  <HistoryIcon size={15} />
+                  History
+                  <span className="count-badge">{runs.length}</span>
+                </button>
+                <button type="button" className="btn btn--sun btn--sm" onClick={openChecker}>
+                  Open checker
+                </button>
+              </>
             )}
-            {detail && (
-              <button type="button" className="btn btn--ghost btn--sm" onClick={goNewRun}>
-                New run
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              onClick={() => setHistoryOpen(true)}
-              aria-haspopup="dialog"
-            >
-              <HistoryIcon size={15} />
-              <span className="hide-sm">History</span>
-              <span className="count-pill">{runs.length}</span>
-            </button>
           </div>
         </div>
       </header>
@@ -356,7 +440,18 @@ export default function App() {
         </div>
       )}
 
-      <main className="app-main" id="main-content">
+      <main
+        className={`app-main ${
+          detail || detailLoading || loadError
+            ? "app-main--run"
+            : view === "checker"
+              ? "app-main--checker"
+              : view === "history"
+                ? "app-main--history"
+                : "app-main--landing"
+        }`}
+        id="main-content"
+      >
         {detailLoading && !detail ? (
           <div className="loading-card card" role="status" aria-live="polite">
             <span className="spinner spinner--lg" aria-hidden="true" />
@@ -377,14 +472,14 @@ export default function App() {
                 type="button"
                 className="btn btn--primary"
                 onClick={() => {
-                  const runId = runIdFromHash();
-                  if (runId) void openRun(runId, false);
+                  const target = hashTarget();
+                  if (target.kind === "run") void openRun(target.id, false);
                 }}
               >
                 <RefreshIcon size={15} />
                 Retry
               </button>
-              <button type="button" className="btn btn--secondary" onClick={goNewRun}>
+              <button type="button" className="btn btn--secondary" onClick={openChecker}>
                 Start a new run
               </button>
             </div>
@@ -395,147 +490,43 @@ export default function App() {
             health={health}
             selectedRow={selectedRow}
             onSelectRow={selectRow}
-            onBack={goNewRun}
+            onBack={openChecker}
             onExport={() => void handleExport()}
             exporting={exporting}
             exportError={exportError}
             reviewBusy={reviewBusy}
             reviewError={reviewError}
             reviewNotice={reviewNotice}
-            onReview={(rowId, payload) => void handleReview(rowId, payload)}
+            onReview={handleReview}
             onClearReviewFeedback={clearReviewFeedback}
           />
-        ) : (
-          <div className="landing">
-            <section className="hero">
-              <div className="hero__eyebrow">Invoice vs Goods Received Note</div>
-              <h1 className="hero__title">
-                Know exactly what arrived — and what is short.
-              </h1>
-              <p className="hero__lead">
-                Upload one invoice and one GRN. The model extracts line items with page-level
-                evidence, plain Python does every match, unit conversion and quantity check, and
-                anything uncertain comes to you instead of turning into a guessed shortage.
-              </p>
-              <div className="hero__points">
-                <span className="hero__point">
-                  <CheckIcon size={15} /> Page and source-text evidence for every quantity
-                </span>
-                <span className="hero__point">
-                  <CheckIcon size={15} /> Deterministic matching, conversion and arithmetic
-                </span>
-                <span className="hero__point">
-                  <CheckIcon size={15} /> Confirm, Edit or Reject unresolved rows
-                </span>
-              </div>
-            </section>
-
+        ) : view === "checker" ? (
+          <div className="checker-page">
             <UploadPanel
               samples={samples}
               busy={starting}
-              maxUploadMb={health?.max_upload_mb ?? 10}
+              maxUploadMb={health?.max_upload_mb ?? 15}
               error={startError}
               onUpload={(invoice, grn) => void handleUpload(invoice, grn)}
               onRunSample={(sampleId) => void handleRunSample(sampleId)}
             />
-
-            <div className="landing__grid">
-              <RunHistory
-                runs={runs}
-                activeRunId={null}
-                loading={runsLoading}
-                onSelect={(runId) => void openRun(runId)}
-              />
-              <section className="how card" aria-labelledby="how-heading">
-                <div className="card__body">
-                  <h2 id="how-heading" className="section-title">
-                    How a run works
-                  </h2>
-                  <ol className="how-steps">
-                    <li>
-                      <span className="how-steps__num">1</span>
-                      <div>
-                        <strong>Extract with evidence</strong>
-                        <p>
-                          Each line must cite a page and exact source text that validates against the
-                          extracted PDF. Blank or unreadable quantities stay unresolved.
-                        </p>
-                      </div>
-                    </li>
-                    <li>
-                      <span className="how-steps__num">2</span>
-                      <div>
-                        <strong>Match &amp; calculate in Python</strong>
-                        <p>
-                          Identifiers and normalized names drive matches. Units convert only from a
-                          document statement or explicit catalogue pack fact; shortages are plain
-                          arithmetic.
-                        </p>
-                      </div>
-                    </li>
-                    <li>
-                      <span className="how-steps__num">3</span>
-                      <div>
-                        <strong>Review what is uncertain</strong>
-                        <p>
-                          Unresolved rows never show a numeric shortage. Confirm a proposed pairing,
-                          edit it, or reject it — the report recalculates instantly.
-                        </p>
-                      </div>
-                    </li>
-                  </ol>
-                  <p className="how-note">
-                    Text-based PDFs only in this MVP (no OCR). {selectedSampleHint ??
-                      "Sample pairs are available when fixtures are installed."}
-                    {" "}CSV export always includes unresolved rows with a blank difference.
-                  </p>
-                </div>
-              </section>
-            </div>
           </div>
+        ) : view === "history" ? (
+          <HistoryPage
+            runs={runs}
+            samples={samples}
+            loading={runsLoading}
+            onRefresh={() => void refreshRuns()}
+            onSelect={(runId) => void openRun(runId)}
+            onNewRun={openChecker}
+          />
+        ) : (
+          <LandingPage
+            maxUploadMb={health?.max_upload_mb ?? 15}
+            onOpenChecker={openChecker}
+          />
         )}
       </main>
-
-      <footer className="app-footer">
-        <span>
-          GRN Checker · MVP · Local-first extraction with a single provider boundary
-        </span>
-        <span className="mono">{health ? `${health.max_upload_mb} MB upload limit` : ""}</span>
-      </footer>
-
-      {historyOpen && (
-        <div
-          className="drawer-layer"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setHistoryOpen(false);
-          }}
-        >
-          <aside className="drawer" role="dialog" aria-modal="true" aria-label="Run history">
-            <div className="drawer__head">
-              <h2 className="section-title">Run history</h2>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Close run history"
-                onClick={() => setHistoryOpen(false)}
-              >
-                <CloseIcon size={18} />
-              </button>
-            </div>
-            <div className="drawer__body">
-              <RunHistory
-                runs={runs}
-                activeRunId={detail?.id ?? null}
-                loading={runsLoading}
-                onSelect={(runId) => {
-                  setHistoryOpen(false);
-                  void openRun(runId);
-                }}
-              />
-            </div>
-          </aside>
-        </div>
-      )}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

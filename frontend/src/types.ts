@@ -80,6 +80,12 @@ export interface StatusPhrase {
   detail?: string | null;
 }
 
+export interface ManualQuantity {
+  quantity: number;
+  unit: string;
+  reason: string;
+}
+
 export interface RowOut {
   id: string;
   invoice_line_id: string;
@@ -109,6 +115,7 @@ export interface RowOut {
   candidate_grn_ids: string[];
   investigation_trace: AgentStep[];
   is_absence: boolean;
+  manual_quantity?: ManualQuantity | null;
 }
 
 export interface UnmatchedGRNRow {
@@ -244,4 +251,5 @@ export interface ReviewRequest {
   action: ReviewAction;
   grn_line_id?: string | null;
   pack_fact_id?: string | null;
+  manual_quantity?: ManualQuantity | null;
 }

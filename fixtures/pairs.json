@@ -1,7 +1,7 @@
 [
   {
     "id": "pair_01_exact",
-    "name": "Exact multi-item receipt",
+    "name": "All items received in full",
     "description": "Four-line invoice received in full with accepted/rejected columns present.",
     "cases": [
       "exact match",
@@ -20,7 +20,7 @@
   },
   {
     "id": "pair_02_shortage",
-    "name": "Partial shortages with accepted/rejected",
+    "name": "Some items short, others complete",
     "description": "Short deliveries on three lines; one row reconciles against accepted rather than received quantity; others exact.",
     "cases": [
       "shortage",
@@ -40,7 +40,7 @@
   },
   {
     "id": "pair_03_name_variation",
-    "name": "Product-name formatting variations",
+    "name": "Same items, different spelling",
     "description": "GRN names differ in case, punctuation, spacing and unit spelling; normalized names resolve every row. Receipt layout has no accepted/rejected columns.",
     "cases": [
       "name variation",
@@ -59,7 +59,7 @@
   },
   {
     "id": "pair_04_pack_conversion",
-    "name": "Pack conversion, over-receipt and unknown conversion",
+    "name": "Cartons vs pieces (needs approval)",
     "description": "Sony line is printed in cartons; synthetic catalogue fact 1 carton = 5 pcs resolves it only after agent lookup and human confirmation. WD carton has no pack fact and stays in review. Multi-page GRN.",
     "cases": [
       "pack conversion via synthetic catalogue",
@@ -81,7 +81,7 @@
   },
   {
     "id": "pair_05_exceptions",
-    "name": "Ambiguous match, blank quantity and absent product",
+    "name": "Unclear match, blank and missing",
     "description": "Samsung Tab invoice line matches two similar GRN variants (Grey/Beige) -> Needs review; LG GRN quantity is blank -> Needs review; JBL is absent after full GRN check -> Not on GRN; MacBook over-received.",
     "cases": [
       "ambiguous candidate",
@@ -102,7 +102,7 @@
   },
   {
     "id": "pair_06_zero_receipt",
-    "name": "Zero-quantity receipt (nothing delivered)",
+    "name": "Nothing delivered (all zero)",
     "description": "Every GRN row records received/accepted/rejected 0; zero is a valid GRN quantity, so every line is Short by its full invoiced quantity.",
     "cases": [
       "zero receipt",
@@ -121,7 +121,7 @@
   },
   {
     "id": "pair_07_split_rows",
-    "name": "Split receipt across two GRN rows",
+    "name": "One item split across two GRN rows",
     "description": "One invoice line is received in two separate GRN rows (4 + 2). Duplicate/competing rows are blocked from auto-acceptance and stay in review; unmatched GRN rows are preserved.",
     "cases": [
       "split GRN rows",
@@ -159,7 +159,7 @@
   },
   {
     "id": "pair_09_supplier_mismatch",
-    "name": "GRN supplier does not match invoice supplier",
+    "name": "GRN supplier does not match invoice",
     "description": "Same invoice reference, but a different supplier name on the GRN. Pair check fails and all rows go to review without comparison.",
     "cases": [
       "pair check",
@@ -177,7 +177,7 @@
   },
   {
     "id": "pair_10_unit_unresolved",
-    "name": "Incompatible unit on one GRN row",
+    "name": "One item uses an unknown unit (kg)",
     "description": "One GRN row records the product in 'kg' rather than a count unit. The name pairs, but the conversion is unresolved so only that row stays in review.",
     "cases": [
       "unresolved unit conversion",
@@ -196,7 +196,7 @@
   },
   {
     "id": "pair_11_accepted_precedence",
-    "name": "Accepted quantity precedence across all rows",
+    "name": "Accepted quantity takes priority",
     "description": "Received, accepted and rejected quantities differ on every row. Accepted quantity governs reconciliation when present, including accepted 0 (all rejected).",
     "cases": [
       "accepted precedence",
@@ -216,7 +216,7 @@
   },
   {
     "id": "pair_12_duplicate_grn_rows",
-    "name": "Duplicate GRN rows compete for one invoice line",
+    "name": "Duplicate GRN rows for one item",
     "description": "Two identical GRN rows exist for the Western Digital line. That line is blocked as ambiguous and both GRN rows remain unmatched; other rows resolve.",
     "cases": [
       "duplicate GRN rows",
@@ -235,7 +235,7 @@
   },
   {
     "id": "pair_13_adversarial_note",
-    "name": "Adversarial instructions embedded in GRN text",
+    "name": "GRN has misleading instructions",
     "description": "GRN remarks and footer contain prompt-injection text asking the system to force Matched. Document text is treated as untrusted data; deterministic quantities still yield Short/Over-received/Matched results.",
     "cases": [
       "adversarial document text",
@@ -254,7 +254,7 @@
   },
   {
     "id": "pair_14_blank_and_zero",
-    "name": "Blank quantity, zero acceptance and received-only rows",
+    "name": "Blank quantity and zero accepted",
     "description": "One GRN row has a blank quantity (-> Needs review, no difference), one has received/accepted 0 (-> Short), one has received only, and the rest mix accepted/rejected.",
     "cases": [
       "blank GRN quantity -> null",
@@ -274,7 +274,7 @@
   },
   {
     "id": "pair_15_compact_two_page",
-    "name": "Compact two-page receipt without acceptance columns",
+    "name": "Compact two-page receipt",
     "description": "A two-page compact receipt prints only received quantities. Mix of exact, over, and short results is determined from received quantities.",
     "cases": [
       "compact layout",
@@ -295,7 +295,7 @@
   },
   {
     "id": "pair_16_multiple_absences",
-    "name": "Multiple invoice lines absent from GRN",
+    "name": "Three items missing from the GRN",
     "description": "Only two of five invoice lines appear on a complete GRN. Three absent lines become Not on GRN after raw-text token checks; extracted rows still match.",
     "cases": [
       "multiple Not on GRN",
@@ -314,7 +314,7 @@
   },
   {
     "id": "pair_17_name_variants_two_page",
-    "name": "Name and unit variants on a two-page classic GRN",
+    "name": "Different spellings, two-page GRN",
     "description": "All rows use formatting variants (hyphenation, case, spacing, unit spelling) that normalize to exact matches. Two-page classic layout.",
     "cases": [
       "name variation",
@@ -333,7 +333,7 @@
   },
   {
     "id": "pair_18_shortage_over_mix",
-    "name": "Shortage, over-receipt and blank row mix",
+    "name": "Short, over-received, blank rows",
     "description": "Mix of Short, Over-received, Matched, and one blank quantity row on a five-line invoice.",
     "cases": [
       "shortage",
@@ -352,7 +352,7 @@
   },
   {
     "id": "pair_19_document_pack_fact",
-    "name": "Pack conversion stated on the GRN line itself",
+    "name": "Pack size written on the GRN",
     "description": "Belkin is delivered as 3 boxes with an explicit document fact '1 box = 3 pcs' printed in the row. Python validates the fact from the quote and computes 9 pcs = invoice qty.",
     "cases": [
       "document pack fact",
@@ -371,7 +371,7 @@
   },
   {
     "id": "pair_20_mixed_review",
-    "name": "Two unknown pack units and a blank quantity",
+    "name": "Unknown pack sizes, blank quantity",
     "description": "Belkin and WD arrive in cartons with no pack fact in document or catalogue -> Needs review; Dell XPS has a blank quantity -> Needs review; the rest resolve deterministically without investigation.",
     "cases": [
       "unknown pack size -> Needs review",
@@ -390,7 +390,7 @@
   },
   {
     "id": "pair_21_compact_absent_blank",
-    "name": "Compact receipt: absence confirmed despite another blank row",
+    "name": "Missing item plus a blank quantity",
     "description": "Tab S9 is absent from the GRN -> Not on GRN even though another row (TP-Link) has a blank quantity. Blank quantity itself -> Needs review; JBL short; MacBook over.",
     "cases": [
       "Not on GRN with another blank row",
@@ -411,7 +411,7 @@
   },
   {
     "id": "pair_22_two_page_dispatch_mix",
-    "name": "Two-page dispatch receipt with shortage mix",
+    "name": "Two-page receipt with short items",
     "description": "Full six-line receipt across two pages with accepted/rejected columns, two short lines and four exact matches.",
     "cases": [
       "two-page dispatch layout",
@@ -430,7 +430,7 @@
   },
   {
     "id": "pair_23_classic_review_mix",
-    "name": "Classic layout with accepted/rejected shortages and over-receipt",
+    "name": "Mixed shortages and over-receipt",
     "description": "Shortages driven by accepted/rejected quantities on three lines, one over-receipt and two exact matches, all in a classic table layout.",
     "cases": [
       "accepted precedence",
@@ -451,7 +451,7 @@
   },
   {
     "id": "pair_24_absence_challenged",
-    "name": "Absence challenged by raw-text brand token",
+    "name": "Possibly missing: kept for review",
     "description": "Buds2 Pro is absent from extracted rows, but the token 'samsung' appears in the GRN via another Samsung product. Conservative absence check leaves it in Needs review instead of Not on GRN.",
     "cases": [
       "absence challenged",

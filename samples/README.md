@@ -1,7 +1,9 @@
 # Sample documents for manual testing
 
 These are copies of representative fixture pairs for uploading through the UI or CLI.
-You can also use the **Load sample** picker in the app; all 24 pairs are available there.
+You can also use the **Try a sample** picker in the app; all 24 pairs are available there, with a one-click suggested first try.
+
+For a quick first check, use the suggested sample `pair_04_pack_conversion` ("Cartons vs pieces (needs approval)") or open the picker and choose any scenario by its plain-language name.
 
 | Pair | Invoice PDF | GRN PDF | Expected summary |
 | --- | --- | --- | --- |

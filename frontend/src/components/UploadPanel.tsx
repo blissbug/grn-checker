@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { SamplePair } from "../types";
-import { FileTextIcon, SparkIcon, UploadIcon, CloseIcon, ChevronDownIcon } from "./Icons";
+import { SparkIcon, CloseIcon, ChevronDownIcon, PixelDocIcon } from "./Icons";
 
 interface Props {
   samples: SamplePair[];
@@ -12,6 +12,8 @@ interface Props {
 }
 
 type Slot = "invoice" | "grn";
+
+const SUGGESTED_SAMPLE_ID = "pair_04_pack_conversion";
 
 function fileSizeLabel(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -35,6 +37,7 @@ export function UploadPanel({ samples, busy, maxUploadMb, error, onUpload, onRun
   const [grn, setGrn] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState<Slot | null>(null);
+  const [sampleOpen, setSampleOpen] = useState(false);
   const [sampleId, setSampleId] = useState<string>("");
   const invoiceInput = useRef<HTMLInputElement>(null);
   const grnInput = useRef<HTMLInputElement>(null);
@@ -43,11 +46,13 @@ export function UploadPanel({ samples, busy, maxUploadMb, error, onUpload, onRun
     if (samples.length === 0) return;
     setSampleId((current) => {
       if (current) return current;
-      const preferred = samples.find((sample) => sample.id === "pair_04_pack_conversion");
+      const preferred = samples.find((sample) => sample.id === SUGGESTED_SAMPLE_ID);
       return (preferred ?? samples[0]).id;
     });
   }, [samples]);
 
+  const suggestedSample =
+    samples.find((sample) => sample.id === SUGGESTED_SAMPLE_ID) ?? samples[0] ?? null;
   const selectedSample = samples.find((sample) => sample.id === sampleId) ?? null;
 
   function acceptFile(slot: Slot, file: File | undefined) {
@@ -84,12 +89,20 @@ export function UploadPanel({ samples, busy, maxUploadMb, error, onUpload, onRun
     onUpload(invoice, grn);
   }
 
-  function dropzone(slot: Slot, label: string, file: File | null, setFile: (f: File | null) => void, inputRef: typeof invoiceInput) {
+  function dropzone(
+    slot: Slot,
+    label: string,
+    file: File | null,
+    setFile: (f: File | null) => void,
+    inputRef: typeof invoiceInput,
+  ) {
     const isOver = dragOver === slot;
     const inputId = `upload-${slot}`;
     return (
       <div
-        className={`dropzone ${isOver ? "dropzone--over" : ""} ${file ? "dropzone--filled" : ""}`}
+        className={`dropzone dropzone--${slot} ${isOver ? "dropzone--over" : ""} ${
+          file ? "dropzone--filled" : ""
+        }`}
         role="button"
         tabIndex={busy ? -1 : 0}
         aria-label={`${label} PDF drop zone`}
@@ -129,7 +142,7 @@ export function UploadPanel({ samples, busy, maxUploadMb, error, onUpload, onRun
           }}
         />
         <div className="dropzone__icon" aria-hidden="true">
-          {file ? <FileTextIcon size={22} /> : <UploadIcon size={22} />}
+          <PixelDocIcon size={44} />
         </div>
         <div className="dropzone__body">
           <div className="dropzone__label">{label}</div>
@@ -171,16 +184,15 @@ export function UploadPanel({ samples, busy, maxUploadMb, error, onUpload, onRun
   const shownError = fileError ?? error;
 
   return (
-    <section className="upload-panel card" aria-labelledby="upload-heading">
-      <div className="card__body">
+    <section className="upload-panel" aria-labelledby="upload-heading">
+      <div className="upload-panel__body">
         <div className="upload-panel__head">
           <div>
             <h2 id="upload-heading" className="section-title">
               Reconcile an invoice against its GRN
             </h2>
             <p className="section-subtitle">
-              One invoice PDF and one Goods Received Note PDF. Every quantity is traced back to its page
-              text, and nothing is guessed.
+              Upload one text-based invoice and one GRN PDF; scanned documents are not supported.
             </p>
           </div>
         </div>
@@ -197,6 +209,11 @@ export function UploadPanel({ samples, busy, maxUploadMb, error, onUpload, onRun
             {dropzone("grn", "Goods Received Note (GRN)", grn, setGrn, grnInput)}
           </div>
 
+          <p className="upload-limits">
+            One text-based invoice and one GRN PDF per run · up to {maxUploadMb} MB each · no
+            scanned documents or OCR.
+          </p>
+
           {shownError && (
             <div className="inline-error" role="alert">
               {shownError}
@@ -204,69 +221,76 @@ export function UploadPanel({ samples, busy, maxUploadMb, error, onUpload, onRun
           )}
 
           <div className="upload-actions">
-            <button type="submit" className="btn btn--primary" disabled={busy}>
-              {busy ? "Starting…" : "Reconcile documents"}
+            <button type="submit" className="btn btn--primary" disabled={busy || !invoice || !grn}>
+              {busy ? "Starting…" : "Run reconciliation"}
             </button>
-            <span className="upload-actions__note">
-              Local model by default; cloud fallback only if enabled and local output fails validation.
-            </span>
+            <button
+              type="button"
+              className="sample-toggle"
+              aria-expanded={sampleOpen}
+              aria-controls="sample-picker"
+              onClick={() => setSampleOpen((value) => !value)}
+            >
+              Try a sample
+            </button>
           </div>
         </form>
 
-        <div className="upload-divider" role="separator">
-          <span>or try a labelled sample pair</span>
-        </div>
-
-        <div className="sample-picker">
-          <div className="sample-picker__controls">
-            <label className="field-label" htmlFor="sample-select">
-              Sample pair
-            </label>
-            <div className="select-wrap">
-              <select
-                id="sample-select"
-                className="select"
-                value={sampleId}
-                disabled={busy || samples.length === 0}
-                onChange={(event) => setSampleId(event.target.value)}
-              >
-                {samples.length === 0 && <option value="">No samples available</option>}
-                {samples.map((sample) => (
-                  <option key={sample.id} value={sample.id}>
-                    {sample.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDownIcon size={16} className="select-wrap__icon" />
-            </div>
-            <button
-              type="button"
-              className="btn btn--secondary"
-              disabled={busy || !sampleId}
-              onClick={() => onRunSample(sampleId)}
-            >
-              <SparkIcon size={16} />
-              {busy ? "Starting…" : "Load sample pair"}
-            </button>
-          </div>
-          {selectedSample && (
-            <div className="sample-picker__desc">
-              <p>{selectedSample.description}</p>
-              {selectedSample.cases.length > 0 && (
-                <div className="tag-row">
-                  {selectedSample.cases.map((item) => (
-                    <span key={item} className="tag">
-                      {item}
-                    </span>
+        {sampleOpen && (
+          <div className="sample-picker" id="sample-picker">
+            <div className="sample-picker__controls">
+              <label className="field-label" htmlFor="sample-select">
+                Sample pair
+              </label>
+              <div className="select-wrap">
+                <select
+                  id="sample-select"
+                  className="select"
+                  value={sampleId}
+                  disabled={busy || samples.length === 0}
+                  onChange={(event) => setSampleId(event.target.value)}
+                >
+                  {samples.length === 0 && <option value="">No samples available</option>}
+                  {samples.map((sample) => (
+                    <option key={sample.id} value={sample.id}>
+                      {sample.name}
+                    </option>
                   ))}
-                </div>
-              )}
-              <div className="sample-picker__files">
-                {selectedSample.invoice_filename} · {selectedSample.grn_filename}
+                </select>
+                <ChevronDownIcon size={16} className="select-wrap__icon" />
               </div>
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                disabled={busy || !sampleId}
+                onClick={() => onRunSample(sampleId)}
+              >
+                <SparkIcon size={15} />
+                {busy ? "Starting…" : "Load sample pair"}
+              </button>
             </div>
-          )}
-        </div>
+            {selectedSample?.description && (
+              <p className="sample-picker__description">{selectedSample.description}</p>
+            )}
+            {suggestedSample && (
+              <div className="sample-suggested">
+                <div className="sample-suggested__copy">
+                  <span className="sample-suggested__eyebrow">New here? Suggested first try</span>
+                  <span className="sample-suggested__name">{suggestedSample.name}</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--sun btn--sm"
+                  disabled={busy}
+                  onClick={() => onRunSample(suggestedSample.id)}
+                >
+                  <SparkIcon size={15} />
+                  {busy ? "Starting…" : "Try suggested sample"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

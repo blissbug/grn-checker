@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from grn_checker.config import Settings
+from grn_checker.export import row_to_csv_record
 from grn_checker.schemas import ReviewRequest, RowOut, RunDetailOut
 from grn_checker.service import (
     ReviewError,
@@ -35,6 +36,75 @@ class Env:
         return self.waiter(self.storage).wait(run_id)
 
 
+def test_manual_quantity_on_missing_grn_is_audited_and_persisted(env: Env) -> None:
+    detail = env.run_sample("pair_05_exceptions")
+    before = next(row for row in detail.report.rows if row.status == "Not on GRN")
+    quantity = before.invoice_line.quantity
+    unit = before.invoice_line.unit
+    out = env.service.apply_review(
+        detail.id, before.id,
+        ReviewRequest(action="edit", manual_quantity={"quantity": quantity, "unit": unit, "reason": "Counted by hand"}),
+    )
+    row = next(row for row in out.report.rows if row.id == before.id)
+    assert row.status == "Matched" and row.difference == 0
+    assert row.grn_line is None and row.manual_quantity.reason == "Counted by hand"
+    assert row.source == "reviewer" and "manual" in row.status_phrase.detail
+    assert row_to_csv_record(row)["manual_quantity_reason"] == "Counted by hand"
+    reloaded = Storage(env.settings.data_path).get_run(detail.id)
+    assert reloaded.review_events[-1].payload["after"]["manual_quantity"]["quantity"] == quantity
+    assert next(row for row in reloaded.report.rows if row.id == before.id).manual_quantity is not None
+
+
+def test_manual_quantity_preserves_printed_grn_and_requires_reason(env: Env) -> None:
+    detail = env.run_sample("pair_01_exact")
+    before = _row(detail, 1)
+    out = env.service.apply_review(
+        detail.id, before.id,
+        ReviewRequest(action="edit", grn_line_id=before.grn_line_id,
+                      manual_quantity={"quantity": 0, "unit": before.grn_line.unit, "reason": "Not delivered"}),
+    )
+    row = _row(out, 1)
+    assert row.status == "Short" and row.received_base == 0
+    assert row.grn_line.quantity == before.grn_line.quantity
+    assert row.grn_line.accepted_quantity == before.grn_line.accepted_quantity
+    assert row.manual_quantity.quantity == 0
+    with pytest.raises(ReviewError):
+        env.service.apply_review(
+            detail.id, before.id,
+            ReviewRequest(action="edit", grn_line_id=before.grn_line_id,
+                          manual_quantity={"quantity": 2, "unit": before.grn_line.unit, "reason": "  "}),
+        )
+    assert len(env.storage.get_run(detail.id).review_events) == 1
+
+
+def test_manual_missing_grn_quantity_resolves_without_changing_original(env: Env) -> None:
+    detail = env.run_sample("pair_14_blank_and_zero")
+    before = next(row for row in detail.report.rows if row.grn_line and any(
+        problem.code == "grn_quantity_missing" for problem in row.issues
+    ))
+    out = env.service.apply_review(
+        detail.id, before.id,
+        ReviewRequest(action="edit", grn_line_id=before.grn_line_id,
+                      manual_quantity={"quantity": 0, "unit": before.grn_line.unit, "reason": "Counted zero"}),
+    )
+    row = next(row for row in out.report.rows if row.id == before.id)
+    assert row.status == "Short" and row.grn_line.quantity is None
+    assert row.manual_quantity.quantity == 0
+    assert row.grn_line.source_quote == before.grn_line.source_quote
+
+
+def test_manual_quantity_rejects_wrong_unit(env: Env) -> None:
+    detail = env.run_sample("pair_01_exact")
+    before = _row(detail, 1)
+    with pytest.raises(ReviewError):
+        env.service.apply_review(
+            detail.id, before.id,
+            ReviewRequest(action="edit", grn_line_id=before.grn_line_id,
+                          manual_quantity={"quantity": 1, "unit": "cartons", "reason": "Counted"}),
+        )
+    assert env.storage.get_run(detail.id).review_events == []
+
+
 @pytest.fixture()
 def env(tmp_path: Path, fixtures_dir: Path, waiter) -> Env:
     settings = Settings(
@@ -63,7 +133,7 @@ def test_list_samples_reads_fixture_pairs_manifest(env: Env) -> None:
     assert len(samples) == 24
     by_id = {sample.id: sample for sample in samples}
     first = by_id["pair_01_exact"]
-    assert first.name == "Exact multi-item receipt"
+    assert first.name == "All items received in full"
     assert first.description
     assert first.cases == ["exact match", "multi-item", "accepted quantities visible"]
     assert first.invoice_filename == "invoice_51109303.pdf"
@@ -464,22 +534,16 @@ def test_edit_with_pack_fact_resolves_or_flags_conversion(env: Env) -> None:
     wd = _row(out, 4)
     assert wd.grn_line is not None and wd.grn_line.index == 4
     assert [problem.code for problem in wd.issues] == ["pack_fact_missing"]
-    guarded = env.service.apply_review(
-        detail.id,
-        "row-inv-4",
-        ReviewRequest(action="edit", grn_line_id="grn-4", pack_fact_id="pack-sony-zve10-carton"),
-    )
-    wd_after = _row(guarded, 4)
-    assert wd_after.status == "Needs review" and wd_after.difference is None
-    assert wd_after.decision_state == "edited"
-    assert wd_after.pairing_state == "proposed"
-    assert [problem.code for problem in wd_after.issues] == ["pack_fact_product_mismatch"]
-    assert wd_after.pack_fact_id == "pack-sony-zve10-carton"
-    assert wd_after.can_confirm is False
-    # The rejected (wrong-product) fact is not attached as supporting evidence for this row.
-    assert wd_after.conversion is not None and wd_after.conversion.pack_evidence_ids == []
-    assert "ev-cat-pack-sony-zve10-carton" not in wd_after.evidence_ids
-    assert [event.action for event in guarded.review_events] == ["edit", "edit"]
+    with pytest.raises(ReviewError) as exc:
+        env.service.apply_review(
+            detail.id, "row-inv-4",
+            ReviewRequest(action="edit", grn_line_id="grn-4", pack_fact_id="pack-sony-zve10-carton"),
+        )
+    assert exc.value.status_code == 422
+    assert "does not match" in exc.value.message
+    unchanged = env.service.get_run(detail.id)
+    assert _row(unchanged, 4) == wd
+    assert [event.action for event in unchanged.review_events] == ["edit"]
 
 
 def test_edit_validation_errors(env: Env) -> None:

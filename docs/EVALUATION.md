@@ -1,6 +1,6 @@
 # Evaluation report
 
-Generated: 2026-12-23T07:57:16.802573+00:00
+Generated: 2026-12-24T09:09:21.719481+00:00
 
 - Suite: `fixtures` · provider requested: `replay` · recorded provider(s): `replay` · model(s): `deterministic-fixture-replay`
 - Pairs: 24/24 end-to-end correct · rows: 127/127 final rows exact · cloud fallback used on 0 pair(s)
@@ -21,7 +21,7 @@ Generated: 2026-12-23T07:57:16.802573+00:00
 | Row final exact accuracy | 100.0% (127/127) |
 | Pair-check accuracy | 100.0% (24/24) |
 | Unmatched GRN accuracy | 100.0% (24/24) |
-| Latency (median / p95 / max) | 0.2353 s / 0.352 s / 0.3643 s |
+| Latency (median / p95 / max) | 0.2319 s / 0.3409 s / 0.4872 s |
 
 Review confusion counts: TP 22, FP 0, FN 0, should-flag 22, flagged 22. Review plans matched: 1/1.
 
