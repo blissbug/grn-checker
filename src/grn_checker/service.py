@@ -17,7 +17,7 @@ from .schemas import (
     SamplePairOut,
 )
 from .storage import Storage, utc_now
-from .units import canonical_unit
+from .units import canonical_unit, unit_info
 
 
 class ReviewError(Exception):
@@ -221,6 +221,8 @@ class RunService:
 
             if request.action != "edit" and request.manual_quantity is not None:
                 raise ReviewError("Manual quantities can only be supplied with Edit.", 422)
+            if request.action != "edit" and request.manual_pack_conversion is not None:
+                raise ReviewError("Reviewer conversions can only be supplied with Edit.", 422)
             if request.action == "confirm":
                 if not row.can_confirm or row.decision_state != "pending" or row.grn_line is None:
                     raise ReviewError(
@@ -235,6 +237,7 @@ class RunService:
                 finalize_row(new_row)
             else:  # edit
                 manual = request.manual_quantity
+                manual_pack = request.manual_pack_conversion
                 target_id = request.grn_line_id if manual else (request.grn_line_id or row.grn_line_id)
                 if manual:
                     manual.reason = manual.reason.strip()
@@ -246,11 +249,32 @@ class RunService:
                     )
                     if not canonical_unit(expected_unit) or canonical_unit(manual.unit) != canonical_unit(expected_unit):
                         raise ReviewError("Manual quantity must use the selected GRN unit, or the invoice unit when no GRN line is selected.", 422)
+                if manual_pack:
+                    manual_pack.reason = manual_pack.reason.strip()
+                    manual_pack.pack_base_unit = manual_pack.pack_base_unit.strip()
+                    if not manual_pack.reason or not manual_pack.pack_base_unit:
+                        raise ReviewError("A reason and base unit are required for a reviewer conversion.", 422)
+                    if canonical_unit(manual_pack.pack_base_unit) is None or (
+                        unit_info(manual_pack.pack_base_unit).kind != "count"
+                    ):
+                        raise ReviewError("Reviewer conversion base unit must be a recognised count unit.", 422)
                 if not target_id and not manual:
                     raise ReviewError("Edit requires a GRN line to pair with this invoice line.", 422)
                 target = next((line for line in report.grn_lines if line.id == target_id), None)
                 if target_id and target is None:
                     raise ReviewError(f"GRN line '{target_id}' does not exist in this run.", 422)
+                if manual_pack:
+                    count_line = (
+                        row.invoice_line
+                        if unit_info(row.invoice_line.unit).kind == "count"
+                        else target
+                    )
+                    if count_line is not None and canonical_unit(manual_pack.pack_base_unit) != canonical_unit(count_line.unit):
+                        raise ReviewError(
+                            f"Reviewer conversion base unit must match the count unit "
+                            f"({count_line.unit}) on the other line.",
+                            422,
+                        )
                 for other in report.rows:
                     if other.id == row.id:
                         continue
@@ -272,6 +296,9 @@ class RunService:
                     source="reviewer",
                     requires_confirmation=False,
                     selected_fact_id=request.pack_fact_id,
+                    manual_pack_size=manual_pack.pack_size if manual_pack else None,
+                    manual_pack_base_unit=manual_pack.pack_base_unit if manual_pack else None,
+                    manual_pack_reason=manual_pack.reason if manual_pack else None,
                     rationale=(
                         f"Reviewer selected GRN line {target.index}"
                         + (f" with catalogue pack fact {request.pack_fact_id}." if request.pack_fact_id else ".")
@@ -289,6 +316,15 @@ class RunService:
                     )
                     if incompatible:
                         raise ReviewError(f"Pack fact: {incompatible.message}", 422)
+                if manual_pack and (
+                    row.invoice_line.unit is None
+                    or target is None
+                    or unit_info(row.invoice_line.unit).kind == unit_info(target.unit).kind
+                ):
+                    raise ReviewError(
+                        "Reviewer conversion can only be used when the selected invoice and GRN units are different.",
+                        422,
+                    )
                 if manual:
                     new_row.manual_quantity = manual
                     if target is None:

@@ -387,6 +387,10 @@ function EditForm({
   const [manualEnabled, setManualEnabled] = useState(false);
   const [manualValue, setManualValue] = useState("");
   const [manualReason, setManualReason] = useState("");
+  const [manualPackEnabled, setManualPackEnabled] = useState(false);
+  const [manualPackSize, setManualPackSize] = useState("");
+  const [manualPackBaseUnit, setManualPackBaseUnit] = useState("");
+  const [manualPackReason, setManualPackReason] = useState("");
 
   useEffect(() => {
     setTargetGrnId(row.grn_line_id ?? "");
@@ -394,6 +398,10 @@ function EditForm({
     setManualEnabled(Boolean(row.manual_quantity));
     setManualValue(row.manual_quantity ? String(row.manual_quantity.quantity) : "");
     setManualReason(row.manual_quantity?.reason ?? "");
+    setManualPackEnabled(false);
+    setManualPackSize("");
+    setManualPackBaseUnit("");
+    setManualPackReason("");
   }, [row.id, row.grn_line_id, row.pack_fact_id, row.manual_quantity]);
 
   if (!report) return null;
@@ -409,6 +417,13 @@ function EditForm({
     .replace(/([a-z])([0-9])/g, "$1 $2").replace(/([0-9])([a-z])/g, "$1 $2").trim().replace(/\s+/g, " ");
   const normalizeId = (value: string | null | undefined) => (value ?? "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const selectedLine = report.grn_lines.find((line) => line.id === targetGrnId);
+  const unitsDiffer =
+    Boolean(row.invoice_line.unit && selectedLine?.unit) &&
+    row.invoice_line.unit!.toLowerCase() !== selectedLine!.unit!.toLowerCase();
+  const packUnit =
+    selectedLine?.unit?.match(/carton|ctn|box|case|pack|crate/i)?.[0] ??
+    row.invoice_line.unit?.match(/carton|ctn|box|case|pack|crate/i)?.[0] ??
+    "pack";
   const relevantFacts = report.catalogue_pack_facts.filter((fact) =>
     [row.invoice_line, selectedLine].some((line) => line && (
       (normalizeName(fact.product_name) && normalizeName(fact.product_name) === normalizeName(line.product_name)) ||
@@ -424,6 +439,13 @@ function EditForm({
       grn_line_id: targetGrnId || null,
       pack_fact_id: packFactId || null,
       manual_quantity: manualEnabled ? { quantity: Number(manualValue), unit: manualUnit!, reason: manualReason.trim() } : null,
+      manual_pack_conversion: manualPackEnabled
+        ? {
+            pack_size: Number(manualPackSize),
+            pack_base_unit: manualPackBaseUnit.trim(),
+            reason: manualPackReason.trim(),
+          }
+        : null,
     });
     if (saved) onDone();
   }
@@ -439,7 +461,14 @@ function EditForm({
             id={`edit-grn-${row.id}`}
             className="select"
             value={targetGrnId}
-            onChange={(event) => { setTargetGrnId(event.target.value); setPackFactId(""); }}
+            onChange={(event) => {
+              setTargetGrnId(event.target.value);
+              setPackFactId("");
+              setManualPackEnabled(false);
+              setManualPackSize("");
+              setManualPackBaseUnit("");
+              setManualPackReason("");
+            }}
             disabled={reviewBusy}
           >
             <option value="">Select a GRN line…</option>
@@ -458,6 +487,66 @@ function EditForm({
           <ChevronDownIcon size={16} className="select-wrap__icon" />
         </div>
       </div>
+      {unitsDiffer && (
+        <div className="field">
+          <label>
+            <input
+              type="checkbox"
+              checked={manualPackEnabled}
+              onChange={(event) => setManualPackEnabled(event.target.checked)}
+              disabled={reviewBusy}
+            />{" "}
+            Add a conversion for this product
+          </label>
+          <p className="field-hint">
+            For example, enter <strong>1 {packUnit} = 12 pcs</strong>. This explicit reviewer
+            conversion applies to this comparison and is saved in the audit log.
+          </p>
+          {manualPackEnabled && (
+            <>
+              <label className="field-label" htmlFor={`manual-pack-size-${row.id}`}>
+                1 {packUnit} equals
+              </label>
+              <input
+                id={`manual-pack-size-${row.id}`}
+                className="input"
+                type="number"
+                min="0"
+                step="any"
+                value={manualPackSize}
+                onChange={(event) => setManualPackSize(event.target.value)}
+                disabled={reviewBusy}
+                placeholder="e.g. 12"
+              />
+              <label className="field-label" htmlFor={`manual-pack-base-${row.id}`}>
+                Base unit
+              </label>
+              <input
+                id={`manual-pack-base-${row.id}`}
+                className="input"
+                type="text"
+                value={manualPackBaseUnit}
+                onChange={(event) => setManualPackBaseUnit(event.target.value)}
+                disabled={reviewBusy}
+                placeholder="pcs"
+              />
+              <label className="field-label" htmlFor={`manual-pack-reason-${row.id}`}>
+                Why is this conversion valid?
+              </label>
+              <input
+                id={`manual-pack-reason-${row.id}`}
+                className="input"
+                type="text"
+                maxLength={1000}
+                value={manualPackReason}
+                onChange={(event) => setManualPackReason(event.target.value)}
+                disabled={reviewBusy}
+                placeholder="Confirmed with supplier packaging"
+              />
+            </>
+          )}
+        </div>
+      )}
       <div className="field">
         <label className="field-label" htmlFor={`edit-fact-${row.id}`}>
           Catalogue pack fact <span className="muted">(optional, must be explicit)</span>
@@ -506,7 +595,21 @@ function EditForm({
         <button
           type="button"
           className="btn btn--primary btn--sm"
-          disabled={reviewBusy || (!targetGrnId && !manualEnabled) || (manualEnabled && (!manualValue.trim() || !manualReason.trim() || !Number.isFinite(Number(manualValue)) || Number(manualValue) < 0))}
+          disabled={
+            reviewBusy ||
+            (!targetGrnId && !manualEnabled) ||
+            (manualEnabled &&
+              (!manualValue.trim() ||
+                !manualReason.trim() ||
+                !Number.isFinite(Number(manualValue)) ||
+                Number(manualValue) < 0)) ||
+            (manualPackEnabled &&
+              (!manualPackSize.trim() ||
+                !manualPackBaseUnit.trim() ||
+                !manualPackReason.trim() ||
+                !Number.isFinite(Number(manualPackSize)) ||
+                Number(manualPackSize) <= 0))
+          }
           onClick={() => void submit()}
         >
           {reviewBusy ? "Saving…" : "Save correction"}

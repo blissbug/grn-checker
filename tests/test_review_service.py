@@ -546,6 +546,38 @@ def test_edit_with_pack_fact_resolves_or_flags_conversion(env: Env) -> None:
     assert [event.action for event in unchanged.review_events] == ["edit"]
 
 
+def test_edit_with_reviewer_pack_conversion_resolves_unknown_pack_size(env: Env) -> None:
+    detail = env.run_sample("pair_04_pack_conversion")
+
+    # Western Digital is printed as pieces on the invoice and cartons on the GRN,
+    # but has no catalogue fact. The reviewer supplies the explicit product fact.
+    out = env.service.apply_review(
+        detail.id,
+        "row-inv-4",
+        ReviewRequest(
+            action="edit",
+            grn_line_id="grn-4",
+            manual_pack_conversion={
+                "pack_size": 9,
+                "pack_base_unit": "pcs",
+                "reason": "Confirmed on the product packaging",
+            },
+        ),
+    )
+    row = _row(out, 4)
+    assert row.status == "Matched" and row.difference == 0
+    assert row.decision_state == "edited"
+    assert row.conversion is not None and row.conversion.kind == "converted"
+    assert "reviewer: 1 carton = 9 pcs" in (row.conversion.description or "")
+    assert row.pack_fact_id is None
+    assert row.issues == []
+    assert out.review_events[-1].payload["request"]["manual_pack_conversion"] == {
+        "pack_size": 9,
+        "pack_base_unit": "pcs",
+        "reason": "Confirmed on the product packaging",
+    }
+
+
 def test_edit_validation_errors(env: Env) -> None:
     detail_04 = env.run_sample("pair_04_pack_conversion")
     detail_05 = env.run_sample("pair_05_exceptions")

@@ -141,6 +141,9 @@ def resolve_conversion(
     catalogue: Catalogue,
     catalogue_facts: list[PackFact] | None = None,
     selected_fact_id: str | None = None,
+    manual_pack_size: float | None = None,
+    manual_pack_base_unit: str | None = None,
+    manual_pack_reason: str | None = None,
 ) -> ConversionOut:
     """Resolve both line quantities to a common base, or return an unresolved conversion.
 
@@ -212,23 +215,83 @@ def resolve_conversion(
             ),
         )
 
+    manual_choice: _FactorChoice | None = None
+    if manual_pack_size is not None or manual_pack_base_unit:
+        if manual_pack_size is None or not manual_pack_base_unit:
+            problems.append(issue("manual_pack_incomplete", "Reviewer conversion needs both a pack size and base unit."))
+        else:
+            base = unit_info(manual_pack_base_unit)
+            if base.kind != "count":
+                problems.append(
+                    issue(
+                        "manual_pack_invalid_unit",
+                        f"Reviewer conversion base unit '{manual_pack_base_unit}' is not a recognised count unit.",
+                    )
+                )
+            else:
+                pack_lines = [
+                    ("invoice", invoice_line) if inv.kind == "pack" else None,
+                    ("GRN", grn_line) if grn.kind == "pack" else None,
+                ]
+                pack_side = next((side for side in pack_lines if side is not None), None)
+                if pack_side is not None:
+                    side, pack_line = pack_side
+                    pack = unit_info(pack_line.unit)
+                    count_line = invoice_line if inv.kind == "count" else grn_line
+                    count = unit_info(count_line.unit)
+                    if count.canonical != base.canonical:
+                        problems.append(
+                            issue(
+                                "manual_pack_base_mismatch",
+                                f"Reviewer conversion base unit '{base.canonical}' does not match "
+                                f"the count unit '{count.canonical}' on the other line.",
+                            )
+                        )
+                    else:
+                        manual_choice = _FactorChoice(
+                            factor=float(manual_pack_size),
+                            description=(
+                                f"reviewer: 1 {pack.canonical} = {manual_pack_size:g} "
+                                f"{base.canonical} ({manual_pack_reason or 'explicit reviewer conversion'})"
+                            ),
+                        )
+
     selected_consumed = [False]
-    inv_factor, inv_fact_id, inv_ev, inv_desc, inv_problems = _side_factor(
-        line=invoice_line,
-        side="invoice",
-        catalogue=catalogue,
-        catalogue_facts=pool,
-        selected_fact_id=selected_fact_id,
-        selected_consumed=selected_consumed,
-    )
-    grn_factor, grn_fact_id, grn_ev, grn_desc, grn_problems = _side_factor(
-        line=grn_line,
-        side="GRN",
-        catalogue=catalogue,
-        catalogue_facts=pool,
-        selected_fact_id=selected_fact_id,
-        selected_consumed=selected_consumed,
-    )
+    if manual_choice is not None and inv.kind == "count" and grn.kind == "pack":
+        inv_factor, inv_fact_id, inv_ev, inv_desc, inv_problems = 1.0, None, [], "1 count", []
+        grn_factor, grn_fact_id, grn_ev, grn_desc, grn_problems = (
+            manual_choice.factor,
+            None,
+            [],
+            manual_choice.description,
+            [],
+        )
+    elif manual_choice is not None and inv.kind == "pack" and grn.kind == "count":
+        inv_factor, inv_fact_id, inv_ev, inv_desc, inv_problems = (
+            manual_choice.factor,
+            None,
+            [],
+            manual_choice.description,
+            [],
+        )
+        grn_factor, grn_fact_id, grn_ev, grn_desc, grn_problems = 1.0, None, [], "1 count", []
+    else:
+        inv_factor, inv_fact_id, inv_ev, inv_desc, inv_problems = _side_factor(
+            line=invoice_line,
+            side="invoice",
+            catalogue=catalogue,
+            catalogue_facts=pool,
+            selected_fact_id=selected_fact_id,
+            selected_consumed=selected_consumed,
+        )
+        grn_factor, grn_fact_id, grn_ev, grn_desc, grn_problems = _side_factor(
+            line=grn_line,
+            side="GRN",
+            catalogue=catalogue,
+            catalogue_facts=pool,
+            selected_fact_id=selected_fact_id,
+            selected_consumed=selected_consumed,
+        )
     problems.extend(inv_problems)
     problems.extend(grn_problems)
 

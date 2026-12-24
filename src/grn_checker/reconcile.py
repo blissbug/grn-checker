@@ -164,6 +164,9 @@ def build_row(
     source: Literal["exact_sku", "exact_name", "agent", "reviewer", "none"],
     requires_confirmation: bool,
     selected_fact_id: str | None = None,
+    manual_pack_size: float | None = None,
+    manual_pack_base_unit: str | None = None,
+    manual_pack_reason: str | None = None,
     rationale: str | None = None,
     confidence: float | None = None,
     match_issues: list[Issue] | None = None,
@@ -205,6 +208,9 @@ def build_row(
         grn_line=grn_line,
         catalogue=catalogue,
         selected_fact_id=selected_fact_id,
+        manual_pack_size=manual_pack_size,
+        manual_pack_base_unit=manual_pack_base_unit,
+        manual_pack_reason=manual_pack_reason,
     )
     problems = [*invoice_line.issues, *grn_line.issues, *match_issues, *conversion.issues]
     row.conversion = conversion

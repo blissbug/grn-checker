@@ -190,6 +190,12 @@ class ManualQuantity(BaseModel):
     reason: str = Field(min_length=1, max_length=1000)
 
 
+class ManualPackConversion(BaseModel):
+    pack_size: float = Field(gt=0, allow_inf_nan=False)
+    pack_base_unit: str
+    reason: str = Field(min_length=1, max_length=1000)
+
+
 class RowOut(BaseModel):
     id: str
     invoice_line_id: str
@@ -351,3 +357,4 @@ class ReviewRequest(BaseModel):
     grn_line_id: str | None = None
     pack_fact_id: str | None = None
     manual_quantity: ManualQuantity | None = None
+    manual_pack_conversion: ManualPackConversion | None = None

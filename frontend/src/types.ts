@@ -86,6 +86,12 @@ export interface ManualQuantity {
   reason: string;
 }
 
+export interface ManualPackConversion {
+  pack_size: number;
+  pack_base_unit: string;
+  reason: string;
+}
+
 export interface RowOut {
   id: string;
   invoice_line_id: string;
@@ -252,4 +258,5 @@ export interface ReviewRequest {
   grn_line_id?: string | null;
   pack_fact_id?: string | null;
   manual_quantity?: ManualQuantity | null;
+  manual_pack_conversion?: ManualPackConversion | null;
 }
